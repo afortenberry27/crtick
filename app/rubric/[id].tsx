@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { getCriteria, getRubric, resetRubricToDefault, saveRubric, setRubricArchived } from '../../src/db';
+import { goBack } from '../../src/hooks';
 import { Button, Card, colors, confirm, SectionTitle, showMessage, styles } from '../../src/ui';
 
 type Draft = { key: string; id?: number; name: string; description: string; weight: number };
@@ -69,7 +70,7 @@ export default function RubricEditor() {
     if (trimmed.length === 0) return showMessage('No criteria', 'Add at least one criterion.');
     if (trimmed.some((c) => !c.name)) return showMessage('Missing criterion name', 'Every criterion needs a name.');
     await saveRubric(db, rubricId, name.trim(), trimmed);
-    router.back();
+    goBack('/rubrics');
   }
 
   async function reset() {
@@ -91,7 +92,7 @@ export default function RubricEditor() {
     );
     if (!ok) return;
     await setRubricArchived(db, rubricId, true);
-    router.back();
+    goBack('/rubrics');
   }
 
   if (!loaded) return null;

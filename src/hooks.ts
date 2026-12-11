@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { type Href, router, useFocusEffect } from 'expo-router';
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
@@ -12,4 +12,10 @@ export function useFocusQuery<T>(load: (db: SQLiteDatabase) => Promise<T>, deps:
   }, [db, ...deps]);
   useFocusEffect(reload);
   return [data, reload] as const;
+}
+
+/** Goes back, or to `fallback` when the page was opened directly (e.g. from a link on web). */
+export function goBack(fallback: Href) {
+  if (router.canGoBack()) router.back();
+  else router.replace(fallback);
 }

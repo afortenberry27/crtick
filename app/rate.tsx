@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { createRating, type Criterion, getCriteria, listRubrics, type Rubric } from '../src/db';
+import { goBack } from '../src/hooks';
 import { weightedScore } from '../src/score';
 import { Button, Card, Chip, colors, ScoreBadge, scoreColor, SectionTitle, styles } from '../src/ui';
 
@@ -48,7 +49,7 @@ export default function RateScreen() {
     setSaving(true);
     try {
       await createRating(db, restaurantId, rubricId, scores, notes.trim());
-      router.back();
+      goBack(`/restaurant/${restaurantId}`);
     } finally {
       setSaving(false);
     }

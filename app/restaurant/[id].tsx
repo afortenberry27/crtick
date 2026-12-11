@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { deleteRating, deleteRestaurant, loadRestaurantDetail } from '../../src/db';
-import { useFocusQuery } from '../../src/hooks';
+import { goBack, useFocusQuery } from '../../src/hooks';
 import {
   Button,
   Card,
@@ -29,7 +29,7 @@ export default function RestaurantScreen() {
     const ok = await confirm('Delete restaurant?', `This permanently deletes ${restaurant.name} and all its ratings.`);
     if (!ok) return;
     await deleteRestaurant(db, restaurantId);
-    router.back();
+    goBack('/');
   }
 
   async function removeRating(id: number) {
