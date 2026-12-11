@@ -57,3 +57,7 @@ src/
   score.ts                Weighted score
   ui.tsx                  Shared components and styles
 ```
+
+## Deploy (web)
+
+The repo is set up for Vercel: import it at vercel.com/new and keep the defaults. `vercel.json` runs `npm run build` (an Expo web export to `dist/`) and sends the cross-origin isolation headers that the in-browser SQLite database needs. Data in the web version is stored per browser.
