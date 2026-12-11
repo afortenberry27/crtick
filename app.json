@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "crtick",
+    "slug": "crtick",
+    "scheme": "crtick",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-status-bar"
+    ]
+  }
+}
