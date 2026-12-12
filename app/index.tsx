@@ -49,7 +49,7 @@ function DropWord({ text, delay, size }: { text: string; delay: number; size: nu
 }
 
 export default function Welcome() {
-  const { onboarded, finishOnboarding } = useStore();
+  const { onboarded } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const sun = useRef(new Animated.Value(prefersReducedMotion() ? 1 : 0)).current;
@@ -58,12 +58,11 @@ export default function Welcome() {
     Animated.timing(sun, { toValue: 1, duration: 700, delay: 300, easing: Easing.out(Easing.back(1.4)), useNativeDriver: native }).start();
   }, [sun]);
 
-  if (onboarded) return <Redirect href="/feed" />;
+  if (onboarded) return <Redirect href="/lists" />;
 
-  const go = () => {
+  const start = (mode?: 'signin') => {
     haptic.thunk();
-    finishOnboarding();
-    router.replace('/feed');
+    router.push(mode ? '/onboarding/signup?mode=signin' : '/onboarding/signup');
   };
   const wordSize = Math.min(150, (width - grid.margin * 2) * 0.46);
   const disc = Math.min(width * 0.8, 320);
@@ -115,8 +114,8 @@ export default function Welcome() {
       </FadeInUp>
 
       <FadeInUp delay={700} style={{ paddingHorizontal: grid.margin, marginTop: 24, gap: 14 }}>
-        <Button title="Get started" variant="sticker" onPress={go} />
-        <Pressable onPress={go} hitSlop={8} accessibilityRole="button">
+        <Button title="Get started" variant="sticker" onPress={() => start()} />
+        <Pressable onPress={() => start('signin')} hitSlop={8} accessibilityRole="button">
           <Label>I already have an account</Label>
         </Pressable>
       </FadeInUp>

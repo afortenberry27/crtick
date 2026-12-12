@@ -16,9 +16,9 @@ import { color, font, grid, palette, type } from '../../src/theme';
  * belongs, so a list of n places takes about log2(n+1) comparisons.
  */
 export default function Compare() {
-  const { id, score: scoreParam } = useLocalSearchParams<{ id: string; score?: string }>();
+  const { id, score: scoreParam, onboarding } = useLocalSearchParams<{ id: string; score?: string; onboarding?: string }>();
   const r = byId(id);
-  const score = Number(scoreParam) || r?.score || 7;
+  const score = Number(scoreParam) || 7;
   const { list, insertRanked } = useStore();
   const insets = useSafeAreaInsets();
 
@@ -82,7 +82,7 @@ export default function Compare() {
   };
 
   if (!r) return <Page><TopBar /></Page>;
-  if (result != null) return <Result restaurant={r} rank={result} of={others.length + 1} />;
+  if (result != null) return <Result restaurant={r} rank={result} of={others.length + 1} onboarding={!!onboarding} />;
   if (!opponent) return null;
 
   const cardStyle = (side: -1 | 1) => ({
@@ -183,7 +183,7 @@ function Card({ restaurant: r, eyebrow, dark, onPress }: { restaurant: Restauran
   );
 }
 
-function Result({ restaurant: r, rank, of }: { restaurant: Restaurant; rank: number; of: number }) {
+function Result({ restaurant: r, rank, of, onboarding }: { restaurant: Restaurant; rank: number; of: number; onboarding?: boolean }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   return (
@@ -203,8 +203,14 @@ function Result({ restaurant: r, rank, of }: { restaurant: Restaurant; rank: num
         </Float>
       </View>
       <FadeInUp delay={600} style={{ paddingHorizontal: grid.margin, paddingBottom: insets.bottom + 16, gap: 12 }}>
-        <Button title="See your list" variant="sticker" onPress={() => router.replace('/lists')} />
-        <Button title="Done" variant="secondary" icon={null} onPress={() => router.replace(`/restaurant/${r.id}`)} />
+        {onboarding ? (
+          <Button title="Finish setup" variant="sticker" onPress={() => router.replace('/onboarding/done')} />
+        ) : (
+          <>
+            <Button title="See your list" variant="sticker" onPress={() => router.replace('/lists')} />
+            <Button title="Done" variant="secondary" icon={null} onPress={() => router.replace(`/restaurant/${r.id}`)} />
+          </>
+        )}
       </FadeInUp>
     </Page>
   );

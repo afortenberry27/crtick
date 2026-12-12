@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { Label, Page, PressScale, Rule, TopBar } from '../src/components/controls';
 import { RowRule } from '../src/components/rows';
@@ -11,13 +11,17 @@ import { color, grid, palette, type } from '../src/theme';
 
 /** "08 Rubrics": every food style's rubric, with an Edited pill on the ones you've changed. */
 export default function Rubrics() {
-  const { rubrics, isRubricEdited } = useStore();
+  const { rubrics, isRubricEdited, pickedStyles } = useStore();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const setup = from === 'onboarding';
+  // During setup, the styles you picked come first.
+  const order = setup ? [...pickedStyles, ...RUBRIC_ORDER.filter((c) => !pickedStyles.includes(c))] : RUBRIC_ORDER;
   return (
     <Page>
-      <TopBar back="You" />
+      <TopBar back={setup ? 'Back to setup' : 'You'} />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={{ paddingHorizontal: grid.margin, gap: 6 }}>
-          <Label color={color.text.muted}>You · Settings</Label>
+          <Label color={color.text.muted}>{setup ? 'Setup · Optional' : 'You · Settings'}</Label>
           <Text style={[type.displayL, { color: color.text.primary }]}>Rubrics</Text>
           <Rule weight={3} />
           <Text style={[type.bodySmall, { color: color.text.muted, marginTop: 6 }]}>
@@ -25,7 +29,7 @@ export default function Rubrics() {
           </Text>
         </View>
         <View style={{ marginTop: 12 }}>
-          {RUBRIC_ORDER.map((cuisine, i) => (
+          {order.map((cuisine, i) => (
             <FadeInUp key={cuisine} delay={i * 45} distance={8}>
               <PressScale
                 onPress={() => {

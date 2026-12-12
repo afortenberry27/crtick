@@ -50,7 +50,7 @@ export default function FoodStyles() {
           </SlapIn>
           <Rule weight={3} />
           <Text style={[type.bodySmall, { color: color.text.muted, marginTop: 4 }]}>
-            Pick a food style to see the best spots, ranked by your friends and judged on that food's own rubric.
+            Pick a food style to see its spots, how you've ranked them, and the rubric that food is judged on.
           </Text>
         </View>
 

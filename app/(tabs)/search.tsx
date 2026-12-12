@@ -5,10 +5,12 @@ import { CuisineTile, ListRow, RowRule } from '../../src/components/rows';
 import { router } from 'expo-router';
 import { CUISINES, type Cuisine, cuisineLabel, RESTAURANTS, styleOf } from '../../src/data';
 import { FadeInUp } from '../../src/motion';
+import { useStore } from '../../src/store';
 import { SearchField } from '../../src/components/controls';
 import { color, grid, motion, type } from '../../src/theme';
 
 export default function Search() {
+  const { list } = useStore();
   const [q, setQ] = useState('');
   const [cuisine, setCuisine] = useState<Cuisine | null>(null);
 
@@ -80,10 +82,10 @@ export default function Search() {
             <FadeInUp key={r.id} delay={i * 40} distance={8}>
               <ListRow
                 restaurant={r}
-                score={r.score}
+                score={list.find((e) => e.id === r.id)?.score}
                 rankLabel={r.milesAway.toFixed(1)}
                 red={i === 0}
-                sub={`${r.cuisineLabel ?? cuisineLabel(r.cuisine)} · friends avg ${r.friendsAvg.toFixed(1)}`}
+                sub={`${r.cuisineLabel ?? cuisineLabel(r.cuisine)} · ${r.neighborhood}`}
               />
               <View style={{ paddingHorizontal: grid.margin }}>
                 <RowRule />

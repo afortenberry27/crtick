@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
@@ -10,7 +11,8 @@ import { useStore } from '../../src/store';
 import { color, grid, motion, palette, type } from '../../src/theme';
 
 export default function You() {
-  const { list, wantToGo, isRubricEdited } = useStore();
+  const { list, wantToGo, isRubricEdited, resetAll, email } = useStore();
+  const [confirmReset, setConfirmReset] = useState(false);
   const edited = RUBRIC_ORDER.filter(isRubricEdited);
   const avg = list.length ? list.reduce((s, e) => s + e.score, 0) / list.length : 0;
 
@@ -67,6 +69,35 @@ export default function You() {
               <Ionicons name="arrow-forward" size={22} color={palette.ink} />
             </View>
           </PressScale>
+          <View style={{ paddingHorizontal: grid.margin }}>
+            <RowRule />
+          </View>
+          <PressScale
+            onPress={() => {
+              if (!confirmReset) {
+                haptic.tap();
+                setConfirmReset(true);
+                return;
+              }
+              resetAll();
+              router.replace('/');
+            }}
+            accessibilityLabel={confirmReset ? 'Tap again to erase everything on this device' : 'Start over'}
+          >
+            <View style={{ paddingHorizontal: grid.margin, paddingVertical: 14, gap: 2, backgroundColor: confirmReset ? palette.pink : color.surface.canvas }}>
+              <Text style={[type.heading, { color: confirmReset ? color.text.accent : color.text.primary }]}>
+                {confirmReset ? 'Tap again to erase everything' : 'Start over'}
+              </Text>
+              <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={1}>
+                {confirmReset ? 'Your list, scores and rubric edits on this device go away.' : `${email ? `Signed in as ${email} · ` : ''}Clear this device and redo setup`}
+              </Text>
+            </View>
+          </PressScale>
+          {confirmReset && (
+            <Text onPress={() => setConfirmReset(false)} accessibilityRole="button" style={[type.label, { paddingHorizontal: grid.margin, paddingVertical: 8 }]}>
+              Keep my data
+            </Text>
+          )}
           <View style={{ paddingHorizontal: grid.margin }}>
             <RowRule />
           </View>

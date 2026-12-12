@@ -183,32 +183,28 @@ export type Restaurant = {
   cuisineLabel?: string;
   neighborhood: string;
   price: '$' | '$$' | '$$$' | '$$$$';
-  /** Community Crtick score. */
-  score: number;
-  ratings: number;
-  friendsRated: number;
-  friendsAvg: number;
   milesAway: number;
 };
 
 export const RESTAURANTS: Restaurant[] = [
-  { id: 'lilia', name: 'Lilia', cuisine: 'italian', neighborhood: 'Williamsburg', price: '$$$', score: 9.4, ratings: 312, friendsRated: 41, friendsAvg: 9.1, milesAway: 0.2 },
-  { id: 'via-carota', name: 'Via Carota', cuisine: 'italian', neighborhood: 'West Village', price: '$$$', score: 8.7, ratings: 284, friendsRated: 33, friendsAvg: 8.8, milesAway: 2.1 },
-  { id: 'dhamaka', name: 'Dhamaka', cuisine: 'indian', neighborhood: 'Lower East Side', price: '$$$', score: 9.1, ratings: 198, friendsRated: 22, friendsAvg: 9.0, milesAway: 1.6 },
-  { id: 'pho-grand', name: 'Pho Grand', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', score: 8.7, ratings: 156, friendsRated: 19, friendsAvg: 8.7, milesAway: 0.4 },
-  { id: 'los-tacos', name: 'Los Tacos No. 1', cuisine: 'mexican', neighborhood: 'Chelsea', price: '$', score: 8.6, ratings: 402, friendsRated: 28, friendsAvg: 8.5, milesAway: 1.2 },
-  { id: 'russ', name: 'Russ & Daughters', cuisine: 'bakery', cuisineLabel: 'Deli', neighborhood: 'Lower East Side', price: '$$', score: 8.0, ratings: 221, friendsRated: 15, friendsAvg: 8.1, milesAway: 1.5 },
-  { id: 'ivan', name: 'Ivan Ramen', cuisine: 'ramen', neighborhood: 'Lower East Side', price: '$$', score: 8.5, ratings: 177, friendsRated: 12, friendsAvg: 8.4, milesAway: 1.4 },
-  { id: 'nami-nori', name: 'Nami Nori', cuisine: 'sushi', neighborhood: 'West Village', price: '$$', score: 8.5, ratings: 143, friendsRated: 17, friendsAvg: 8.6, milesAway: 2.3 },
-  { id: 'jg-burger', name: 'Smashed', cuisine: 'burgers', neighborhood: 'Lower East Side', price: '$', score: 8.1, ratings: 96, friendsRated: 9, friendsAvg: 7.9, milesAway: 1.7 },
-  { id: 'nom-wah', name: 'Nom Wah Tea Parlor', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', score: 8.2, ratings: 365, friendsRated: 24, friendsAvg: 8.3, milesAway: 0.5 },
-  { id: 'librae', name: 'Librae Bakery', cuisine: 'bakery', neighborhood: 'East Village', price: '$', score: 8.7, ratings: 88, friendsRated: 11, friendsAvg: 8.9, milesAway: 1.1 },
-  { id: 'hanoi-house', name: 'Hanoi House', cuisine: 'vietnamese', neighborhood: 'East Village', price: '$$', score: 8.4, ratings: 132, friendsRated: 9, friendsAvg: 8.5, milesAway: 1.3 },
-  { id: 'pho-bang', name: 'Pho Bang', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', score: 8.1, ratings: 210, friendsRated: 7, friendsAvg: 8.0, milesAway: 0.6 },
-  { id: 'saigon-shack', name: 'Saigon Shack', cuisine: 'vietnamese', neighborhood: 'Greenwich Village', price: '$', score: 7.6, ratings: 174, friendsRated: 5, friendsAvg: 7.4, milesAway: 1.9 },
-  { id: 'lucali', name: 'Lucali', cuisine: 'italian', neighborhood: 'Carroll Gardens', price: '$$', score: 9.2, ratings: 356, friendsRated: 26, friendsAvg: 9.0, milesAway: 3.4 },
-  { id: 'la-esquina', name: 'La Esquina', cuisine: 'mexican', neighborhood: 'SoHo', price: '$$', score: 7.9, ratings: 241, friendsRated: 10, friendsAvg: 7.8, milesAway: 0.9 },
-  { id: 'cafe-china', name: 'Cafe China', cuisine: 'chinese', neighborhood: 'Midtown', price: '$$', score: 7.7, ratings: 120, friendsRated: 6, friendsAvg: 7.6, milesAway: 3.0 },
+  { id: 'mah-ze-dahr', name: 'Mah-Ze-Dahr', cuisine: 'bakery', neighborhood: 'West Village', price: '$$', milesAway: 0.3 },
+  { id: 'lilia', name: 'Lilia', cuisine: 'italian', neighborhood: 'Williamsburg', price: '$$$', milesAway: 0.2 },
+  { id: 'via-carota', name: 'Via Carota', cuisine: 'italian', neighborhood: 'West Village', price: '$$$', milesAway: 2.1 },
+  { id: 'dhamaka', name: 'Dhamaka', cuisine: 'indian', neighborhood: 'Lower East Side', price: '$$$', milesAway: 1.6 },
+  { id: 'pho-grand', name: 'Pho Grand', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', milesAway: 0.4 },
+  { id: 'los-tacos', name: 'Los Tacos No. 1', cuisine: 'mexican', neighborhood: 'Chelsea', price: '$', milesAway: 1.2 },
+  { id: 'russ', name: 'Russ & Daughters', cuisine: 'bakery', cuisineLabel: 'Deli', neighborhood: 'Lower East Side', price: '$$', milesAway: 1.5 },
+  { id: 'ivan', name: 'Ivan Ramen', cuisine: 'ramen', neighborhood: 'Lower East Side', price: '$$', milesAway: 1.4 },
+  { id: 'nami-nori', name: 'Nami Nori', cuisine: 'sushi', neighborhood: 'West Village', price: '$$', milesAway: 2.3 },
+  { id: 'jg-burger', name: 'Smashed', cuisine: 'burgers', neighborhood: 'Lower East Side', price: '$', milesAway: 1.7 },
+  { id: 'nom-wah', name: 'Nom Wah Tea Parlor', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', milesAway: 0.5 },
+  { id: 'librae', name: 'Librae Bakery', cuisine: 'bakery', neighborhood: 'East Village', price: '$', milesAway: 1.1 },
+  { id: 'hanoi-house', name: 'Hanoi House', cuisine: 'vietnamese', neighborhood: 'East Village', price: '$$', milesAway: 1.3 },
+  { id: 'pho-bang', name: 'Pho Bang', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', milesAway: 0.6 },
+  { id: 'saigon-shack', name: 'Saigon Shack', cuisine: 'vietnamese', neighborhood: 'Greenwich Village', price: '$', milesAway: 1.9 },
+  { id: 'lucali', name: 'Lucali', cuisine: 'italian', neighborhood: 'Carroll Gardens', price: '$$', milesAway: 3.4 },
+  { id: 'la-esquina', name: 'La Esquina', cuisine: 'mexican', neighborhood: 'SoHo', price: '$$', milesAway: 0.9 },
+  { id: 'cafe-china', name: 'Cafe China', cuisine: 'chinese', neighborhood: 'Midtown', price: '$$', milesAway: 3.0 },
 ];
 
 export const byId = (id: string) => RESTAURANTS.find((r) => r.id === id);
@@ -226,16 +222,6 @@ export function rubricScore(criteria: Criterion[], s: Scores): number | null {
   return weights ? Math.round((sum / weights) * 10) / 10 : null;
 }
 
-/**
- * Mock community average for one criterion at a restaurant: stable, close to the restaurant's score.
- * Stands in for an API until there is one.
- */
-export function communityScore(r: Restaurant, criterionId: string) {
-  let h = 0;
-  for (const ch of r.id + criterionId) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  const jitter = ((Math.abs(h) % 13) - 7) / 10; // -0.7..+0.5, so most bars sit around the overall score
-  return Math.round(Math.min(9.9, Math.max(1, r.score + jitter)) * 10) / 10;
-}
 
 export type Tier = 'Banger' | 'Solid' | 'Mid' | 'Flop';
 
@@ -246,36 +232,5 @@ export function tierFor(score: number): Tier {
   return 'Flop';
 }
 
-export type FeedItem = {
-  id: string;
-  who: string;
-  verb: 'ranked #1' | 'rated';
-  ago: string;
-  restaurantId: string;
-  /** The friend's top criteria, as they named them in their own rubric. */
-  highlights: [string, number][];
-  score: number;
-};
-
-export const FEED: FeedItem[] = [
-  { id: 'f1', who: 'Maya R.', verb: 'ranked #1', ago: '2h', restaurantId: 'lilia', highlights: [['Crust', 10], ['Sauce', 9], ['Cheese', 9]], score: 9.4 },
-  { id: 'f2', who: 'Jon K.', verb: 'rated', ago: '5h', restaurantId: 'via-carota', highlights: [['Crust', 9], ['Sauce', 8], ['Toppings', 8]], score: 8.7 },
-  { id: 'f3', who: 'Ade O.', verb: 'rated', ago: '6h', restaurantId: 'dhamaka', highlights: [['Spice', 10], ['Sauce', 9], ['Bread', 8]], score: 9.1 },
-  { id: 'f4', who: 'Sam T.', verb: 'rated', ago: '1d', restaurantId: 'los-tacos', highlights: [['Filling', 9], ['Tortilla', 9], ['Salsa', 7]], score: 8.5 },
-  { id: 'f5', who: 'Priya S.', verb: 'rated', ago: '1d', restaurantId: 'pho-grand', highlights: [['Broth', 10], ['Noodles', 8], ['Herbs', 9]], score: 9.0 },
-  { id: 'f6', who: 'Leo M.', verb: 'rated', ago: '2d', restaurantId: 'nom-wah', highlights: [['Filling', 9], ['Wrapper', 8], ['Value', 9]], score: 8.4 },
-];
-
-/** Your own ranked list, best first, with the score you gave. Seed data. */
-export const MY_LIST_SEED: { id: string; score: number }[] = [
-  { id: 'lilia', score: 9.4 },
-  { id: 'via-carota', score: 9.1 },
-  { id: 'dhamaka', score: 8.9 },
-  { id: 'pho-grand', score: 8.6 },
-  { id: 'los-tacos', score: 8.5 },
-  { id: 'russ', score: 8.0 },
-];
-
-export const WANT_TO_GO_SEED = ['ivan', 'nami-nori', 'librae'];
-
-export const RECS = ['nom-wah', 'ivan', 'librae', 'nami-nori'];
+/** Picked during onboarding ("What do you eat most?"). At least this many. */
+export const MIN_PICKED_STYLES = 3;

@@ -44,6 +44,7 @@ function Root() {
         <Stack.Screen name="rate/[id]" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="compare/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="rubric/[cuisine]" />
+        <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
       </Stack>
     </>
   );

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, ScoreBar, TopBar } from '../../src/components/controls';
 import { placeLine } from '../../src/components/rows';
 import { FoodSticker, TierSticker } from '../../src/components/stickers';
-import { byId, communityScore, cuisineLabel, tierFor } from '../../src/data';
+import { byId, cuisineLabel, RUBRIC_NAMES, tierFor } from '../../src/data';
 import { CountUp, FadeInUp, Float, haptic, SlapIn, usePop } from '../../src/motion';
 import { useStore } from '../../src/store';
 import { color, grid, palette, type } from '../../src/theme';
@@ -12,7 +12,7 @@ import { color, grid, palette, type } from '../../src/theme';
 export default function RestaurantPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = byId(id);
-  const { list, isSaved, toggleSaved, rubrics } = useStore();
+  const { list, isSaved, toggleSaved, rubrics, myScores } = useStore();
   const insets = useSafeAreaInsets();
   const [saveScale, popSave] = usePop(1.3);
 
@@ -26,9 +26,13 @@ export default function RestaurantPage() {
   }
 
   const rubric = rubrics[r.cuisine];
-  const bars = rubric.criteria.map((c) => ({ ...c, score: communityScore(r, c.id) }));
-  const best = Math.max(...bars.map((b) => b.score));
   const rankIdx = list.findIndex((e) => e.id === r.id);
+  const mine = rankIdx >= 0 ? list[rankIdx].score : null;
+  const yourScores = myScores[r.id] ?? {};
+  const bars = rubric.criteria.filter((c) => yourScores[c.id] != null).map((c) => ({ ...c, score: yourScores[c.id] }));
+  const best = Math.max(0, ...bars.map((b) => b.score));
+  // Only call out a best criterion when one actually stands out.
+  const standout = bars.filter((b) => b.score === best).length === 1;
   const saved = isSaved(r.id);
   const nameSize = r.name.length > 10 ? 52 : 80;
 
@@ -68,9 +72,13 @@ export default function RestaurantPage() {
         </View>
 
         <View style={{ flexDirection: 'row', gap: grid.gutter * 2, marginTop: 30 }}>
-          <View style={{ flex: 1, backgroundColor: palette.red, padding: 12, paddingTop: 34, minHeight: 150, justifyContent: 'space-between' }}>
-            <CountUp value={r.score} delay={150} style={[type.displayL, { color: palette.cream, fontSize: 64, lineHeight: 64 }]} />
-            <Label color={palette.cream}>Crtick score</Label>
+          <View style={{ flex: 1, backgroundColor: mine != null ? palette.red : palette.stone, padding: 12, paddingTop: 34, minHeight: 150, justifyContent: 'space-between' }}>
+            {mine != null ? (
+              <CountUp value={mine} delay={150} style={[type.displayL, { color: palette.cream, fontSize: 64, lineHeight: 64 }]} />
+            ) : (
+              <Text style={[type.displayL, { color: color.text.muted, fontSize: 64, lineHeight: 64 }]}>–</Text>
+            )}
+            <Label color={mine != null ? palette.cream : color.text.muted}>{mine != null ? 'Your score' : 'Not rated yet'}</Label>
           </View>
           <View style={{ flex: 1, gap: 4, paddingTop: 4 }}>
             <Label color={color.text.muted}>Your rank</Label>
@@ -78,20 +86,20 @@ export default function RestaurantPage() {
               {rankIdx >= 0 ? `#${rankIdx + 1} of ${list.length}` : 'Not ranked yet'}
             </Text>
             <Label color={color.text.muted} style={{ marginTop: 12 }}>
-              Friends
+              Distance
             </Label>
-            <Text style={[type.bodySmall, { color: color.text.primary }]}>
-              {r.friendsRated} rated · avg {r.friendsAvg.toFixed(1)}
-            </Text>
+            <Text style={[type.bodySmall, { color: color.text.primary }]}>{r.milesAway.toFixed(1)} mi away</Text>
           </View>
-          <SlapIn delay={650} rotate={-9} style={{ position: 'absolute', left: -8, top: -22 }}>
-            <TierSticker tier={tierFor(r.score)} />
-          </SlapIn>
+          {mine != null && (
+            <SlapIn delay={650} rotate={-9} style={{ position: 'absolute', left: -8, top: -22 }}>
+              <TierSticker tier={tierFor(mine)} />
+            </SlapIn>
+          )}
         </View>
 
         <Rule weight={3} style={{ marginTop: 20 }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, marginBottom: 6 }}>
-          <Label>Rubric · {r.ratings} ratings</Label>
+          <Label>{bars.length ? 'Your scores' : `Judged on your ${RUBRIC_NAMES[r.cuisine].toLowerCase()} rubric`}</Label>
           <Text
             onPress={() => router.push(`/rubric/${r.cuisine}`)}
             accessibilityRole="button"
@@ -100,13 +108,29 @@ export default function RestaurantPage() {
             Edit rubric
           </Text>
         </View>
-        <View style={{ gap: 14 }}>
-          {bars.map((b, i) => (
-            <FadeInUp key={b.id} delay={200 + i * 70} distance={6}>
-              <ScoreBar label={b.label} score={b.score} highlight={b.score === best} delay={300 + i * 90} />
-            </FadeInUp>
-          ))}
-        </View>
+        {bars.length ? (
+          <View style={{ gap: 14 }}>
+            {bars.map((b, i) => (
+              <FadeInUp key={b.id} delay={200 + i * 70} distance={6}>
+                <ScoreBar label={b.label} score={b.score} highlight={standout && b.score === best} delay={300 + i * 90} />
+              </FadeInUp>
+            ))}
+          </View>
+        ) : (
+          <View>
+            {rubric.criteria.map((c, i) => (
+              <FadeInUp key={c.id} delay={150 + i * 50} distance={6}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1.5, borderBottomColor: palette.ink }}>
+                  <Text style={[type.heading, { fontSize: 18, color: color.text.primary }]}>
+                    {c.label}
+                    {c.weight === 2 ? <Text style={[type.label, { color: color.text.accent }]}>  ×2</Text> : null}
+                  </Text>
+                  <Text style={[type.bodySmall, { color: color.text.muted }]}>{c.hint}</Text>
+                </View>
+              </FadeInUp>
+            ))}
+          </View>
+        )}
       </ScrollView>
 
       <View style={{ position: 'absolute', left: grid.margin, right: grid.margin, bottom: insets.bottom + 16 }}>

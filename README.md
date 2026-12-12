@@ -7,13 +7,15 @@ The look comes from the Figma file "crtick" (v2): a Swiss foundation (6-column g
 ## What's in it
 
 - **Welcome**: the wordmark drops in letter by letter and the two hero stickers float.
-- **Feed**: what friends rated, each with their top criteria.
-- **Restaurant**: Crtick score, your rank, friends, and a bar for each criterion in the rubric for that food.
+- **Onboarding** (4 steps, then "You're in"): sign up with Apple, Google or an emailed 6-digit code; pick at least 3 food styles; meet the rubric; rate your first spot. New accounts start completely blank.
+- **Restaurant**: your score, tier and rank, and a 20-segment bar (half points) for each criterion you scored. Places you haven't rated show the rubric they'll be judged on.
 - **Rate, step 1 (rubric)**: score each criterion from 1 to 10. Your score and tier sticker update as you tap.
 - **Rate, step 2 (head to head)**: "Which did you prefer?" Each answer halves the range, so a list of n places takes about log2(n+1) comparisons. You can also skip, or pick "about the same".
-- **Lists**: your ranked list (the place you just ranked flashes), want to go, and recs.
+- **Lists**: your ranked list (the place you just ranked flashes) and want to go, with an empty state that points you to your first rating.
 - **Search**: browse by cuisine or search by name, neighborhood or cuisine.
-- **You**: your stats and a link to your rubrics.
+- **You**: your stats, your rubrics, and Start over (clears this device and reruns setup).
+
+The social feed is parked until the backend has friends and following.
 
 ### Rubrics you can edit
 
@@ -29,7 +31,7 @@ A rubric keeps 2 to 6 criteria. Edits are a draft until you tap Save, and Cancel
 
 ### Food styles
 
-**Search → See all 9** opens the Food styles grid. You can sort it by most rated, A–Z, near me or my rubrics, and there's a tile for suggesting a new style. Each style has its own page with stats, the rubric it's judged on (plus an edit link), and its top spots under Top rated, Near me and Want to go. The cuisine label on a restaurant page links to its style.
+**Search → See all 9** opens the Food styles grid. You can sort it by most rated, A–Z, near me or my rubrics, and there's a tile for suggesting a new style. Each style has its own page with stats, the rubric it's judged on (plus an edit link), and your own ranking for that style, plus Near me and Want to go. The cuisine label on a restaurant page links to its style.
 
 ### Micro-interactions
 
@@ -38,7 +40,7 @@ All of them use React Native's `Animated` API, so they run on iOS, Android and t
 - Buttons press down into their hard shadow, and the arrow nudges forward.
 - The tab bar's red rule slides to the new tab and squashes on the way.
 - Stickers slap on: they drop in large, overshoot and settle at their tilt. The tier sticker slaps again whenever your tier changes.
-- Scores count up, and rubric bars fill one after another.
+- Scores count up, and rubric bars fill segment by segment.
 - The rubric cell you tap pops, with haptics on phones.
 - In head to head, the card you pick punches forward, the pair drops away, the next pair deals in, and the "or" disc spins.
 - On the result screen a starburst spins in. Then the Lists tab flashes the row you just ranked.
@@ -46,7 +48,7 @@ All of them use React Native's `Animated` API, so they run on iOS, Android and t
 
 ## Data
 
-Restaurants, the feed and recs are mock data in `src/data.ts`. Your list, want-to-go, scores and rubrics are kept on the device with AsyncStorage (`src/store.tsx`). There's no account or server yet.
+Restaurants are mock data in `src/data.ts` (no community scores or friend counts). Your list, want-to-go, scores, rubrics and onboarding picks are kept on the device with AsyncStorage (`src/store.tsx`). Sign-in during onboarding goes through `src/onboardingAuth.ts`, a local stand-in shaped like the Supabase `useAuth()` so it can be swapped in one place.
 
 ## Run it
 
@@ -64,10 +66,10 @@ In a GitHub Codespace, run `npx expo start --tunnel` so Expo Go on your phone ca
 ```
 app/
   index.tsx               Welcome
-  (tabs)/feed.tsx         Feed
+  onboarding/             signup, styles, rubric, first, done
   (tabs)/search.tsx       Search and browse by cuisine
   (tabs)/rate.tsx         Pick where you ate
-  (tabs)/lists.tsx        Been / Want to go / Recs
+  (tabs)/lists.tsx        Been / Want to go
   (tabs)/you.tsx          Stats and your rubrics
   restaurant/[id].tsx     Restaurant page
   rate/[id].tsx           Rate, step 1: rubric

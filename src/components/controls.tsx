@@ -44,7 +44,7 @@ export function TopBar({
   onRight?: () => void;
   tint?: string;
 }) {
-  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/feed')));
+  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/lists')));
   return (
     <View style={styles.topBar}>
       {back ? (
@@ -240,26 +240,42 @@ function ScaleCell({ n, value, onPress }: { n: number; value: number | undefined
 
 /** "Score bar": label + numeral, then a bar that fills from the left on mount. */
 export function ScoreBar({ label, score, highlight, delay = 0 }: { label: string; score: number; highlight?: boolean; delay?: number }) {
-  const [w, setW] = useState(0);
-  const v = useRef(new Animated.Value(prefersReducedMotion() ? 1 : 0)).current;
+  const filled = Math.max(0, Math.min(20, Math.round(score * 2)));
+  const reduce = prefersReducedMotion();
+  const vals = useRef(Array.from({ length: 20 }, () => new Animated.Value(reduce ? 1 : 0))).current;
   useEffect(() => {
-    if (!w || prefersReducedMotion()) return;
-    Animated.timing(v, { toValue: 1, duration: 700, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [w, v, delay]);
+    if (reduce) return;
+    Animated.sequence([
+      Animated.delay(delay),
+      Animated.stagger(
+        28,
+        vals.slice(0, filled).map((v) => Animated.timing(v, { toValue: 1, duration: 140, easing: Easing.out(Easing.cubic), useNativeDriver: native })),
+      ),
+    ]).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filled]);
+  const fill = highlight ? palette.red : palette.ink;
   return (
-    <View style={{ gap: 6 }} accessibilityLabel={`${label} ${score.toFixed(1)}`}>
+    <View style={{ gap: 6 }} accessibilityLabel={`${label} ${score.toFixed(1)} out of 10`}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <Label>{label}</Label>
-        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, color: color.text.primary }]}>{score.toFixed(1)}</Text>
+        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, color: highlight ? color.text.accent : color.text.primary }]}>{score.toFixed(1)}</Text>
       </View>
-      <View style={{ height: 8 }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-        <Animated.View
-          style={{
-            height: 8,
-            backgroundColor: highlight ? palette.red : palette.ink,
-            width: v.interpolate({ inputRange: [0, 1], outputRange: [0, (w * score) / 10] }),
-          }}
-        />
+      <View style={{ flexDirection: 'row', gap: 2, height: 10 }}>
+        {vals.map((v, i) => (
+          <View key={i} style={{ flex: 1, backgroundColor: palette.stone }}>
+            {i < filled && (
+              <Animated.View
+                style={{
+                  ...StyleSheet.absoluteFill,
+                  backgroundColor: fill,
+                  opacity: v,
+                  transform: [{ scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }],
+                }}
+              />
+            )}
+          </View>
+        ))}
       </View>
     </View>
   );

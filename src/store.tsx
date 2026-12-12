@@ -4,11 +4,9 @@ import {
   type Criterion,
   type Cuisine,
   defaultRubric,
-  MY_LIST_SEED,
   type Rubric,
   RUBRIC_ORDER,
   type Scores,
-  WANT_TO_GO_SEED,
 } from './data';
 
 export type ListEntry = { id: string; score: number };
@@ -25,9 +23,12 @@ type Persisted = {
   myScores: Record<string, Scores>;
   rubrics: Rubrics;
   onboarded: boolean;
+  pickedStyles: Cuisine[];
+  email: string | null;
 };
 
-const STORAGE_KEY = 'crtick:v2';
+// v3: new users start blank (no seeded list or want-to-go).
+const STORAGE_KEY = 'crtick:v3';
 
 const defaultRubrics = (): Rubrics =>
   Object.fromEntries(RUBRIC_ORDER.map((c) => [c, defaultRubric(c)])) as Rubrics;
@@ -36,6 +37,13 @@ type Store = {
   ready: boolean;
   onboarded: boolean;
   finishOnboarding: () => void;
+  /** Food styles picked in onboarding, in pick order. */
+  pickedStyles: Cuisine[];
+  setPickedStyles: (s: Cuisine[]) => void;
+  email: string | null;
+  setEmail: (e: string | null) => void;
+  /** Wipe everything on this device and go back to the welcome screen. */
+  resetAll: () => void;
   list: ListEntry[];
   wantToGo: string[];
   myScores: Record<string, Scores>;
@@ -66,12 +74,14 @@ function fitScore(list: ListEntry[], index: number, score: number) {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [list, setList] = useState<ListEntry[]>(MY_LIST_SEED);
-  const [wantToGo, setWantToGo] = useState<string[]>(WANT_TO_GO_SEED);
+  const [list, setList] = useState<ListEntry[]>([]);
+  const [wantToGo, setWantToGo] = useState<string[]>([]);
   const [myScores, setMyScores] = useState<Record<string, Scores>>({});
   const [rubrics, setRubrics] = useState<Rubrics>(defaultRubrics);
   const [lastRanked, setLastRanked] = useState<LastRanked>(null);
   const [onboarded, setOnboarded] = useState(false);
+  const [pickedStyles, setPickedStyles] = useState<Cuisine[]>([]);
+  const [email, setEmail] = useState<string | null>(null);
 
   // Load once, then save on every change. Data lives on the device; there's no account yet.
   useEffect(() => {
@@ -86,6 +96,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         // Cuisines added in a later app version get their default rubric.
         setRubrics({ ...defaultRubrics(), ...p.rubrics });
         setOnboarded(!!p.onboarded);
+        setPickedStyles(p.pickedStyles ?? []);
+        setEmail(p.email ?? null);
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -98,9 +110,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       skipFirstSave.current = false;
       return;
     }
-    const data: Persisted = { v: 1, list, wantToGo, myScores, rubrics, onboarded };
+    const data: Persisted = { v: 1, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email };
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => {});
-  }, [ready, list, wantToGo, myScores, rubrics, onboarded]);
+  }, [ready, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email]);
 
   const toggleSaved = useCallback(
     (id: string) => setWantToGo((w) => (w.includes(id) ? w.filter((x) => x !== id) : [id, ...w])),
@@ -133,6 +145,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ready,
       onboarded,
       finishOnboarding: () => setOnboarded(true),
+      pickedStyles,
+      setPickedStyles,
+      email,
+      setEmail,
+      resetAll: () => {
+        setList([]);
+        setWantToGo([]);
+        setMyScores({});
+        setRubrics(defaultRubrics());
+        setLastRanked(null);
+        setPickedStyles([]);
+        setEmail(null);
+        setOnboarded(false);
+      },
       list,
       wantToGo,
       myScores,
@@ -148,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       isRubricEdited: (cuisine) =>
         JSON.stringify(rubrics[cuisine].criteria) !== JSON.stringify(defaultRubric(cuisine).criteria),
     }),
-    [ready, onboarded, list, wantToGo, myScores, rubrics, lastRanked, toggleSaved, saveScores, insertRanked, setCriteria, resetRubric],
+    [ready, onboarded, pickedStyles, email, list, wantToGo, myScores, rubrics, lastRanked, toggleSaved, saveScores, insertRanked, setCriteria, resetRubric],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

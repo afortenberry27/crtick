@@ -11,7 +11,7 @@ import { useStore } from '../../src/store';
 import { color, grid, type } from '../../src/theme';
 
 export default function RateRubric() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, onboarding } = useLocalSearchParams<{ id: string; onboarding?: string }>();
   const r = byId(id);
   const { rubrics, myScores, saveScores } = useStore();
   const insets = useSafeAreaInsets();
@@ -86,7 +86,7 @@ export default function RateRubric() {
           onPress={() => {
             haptic.thunk();
             saveScores(r.id, scores);
-            router.replace({ pathname: '/compare/[id]', params: { id: r.id, score: String(score) } });
+            router.replace({ pathname: '/compare/[id]', params: { id: r.id, score: String(score), ...(onboarding ? { onboarding } : {}) } });
           }}
         />
       </View>
