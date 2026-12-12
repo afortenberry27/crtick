@@ -25,8 +25,15 @@ create unique index profiles_username_key on public.profiles (username);
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, display_name)
-  values (new.id, nullif(new.raw_user_meta_data ->> 'display_name', ''));
+  -- Email sign-up may pass display_name; Google and Apple pass full_name or name (Apple only on first sign-in).
+  insert into public.profiles (id, display_name, avatar_url)
+  values (
+    new.id,
+    left(nullif(trim(coalesce(new.raw_user_meta_data ->> 'display_name',
+                              new.raw_user_meta_data ->> 'full_name',
+                              new.raw_user_meta_data ->> 'name')), ''), 50),
+    nullif(coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture'), '')
+  );
   return new;
 end;
 $$;
@@ -322,9 +329,11 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Onboarding: save the answers and mark the account as onboarded, in one step.
+-- Every answer is optional: a null keeps what the profile already has (e.g. the name from Google or Apple),
+-- and an empty string clears it.
 create function public.complete_onboarding(
-  p_username text,
-  p_display_name text,
+  p_username text default null,
+  p_display_name text default null,
   p_home_city text default null,
   p_favorite_cuisines text[] default '{}'
 ) returns public.profiles
@@ -337,10 +346,10 @@ begin
     raise exception 'unknown cuisine' using errcode = '22023';
   end if;
   update public.profiles set
-    username = lower(trim(p_username)),
-    display_name = nullif(trim(p_display_name), ''),
-    home_city = nullif(trim(p_home_city), ''),
-    favorite_cuisines = coalesce(p_favorite_cuisines, '{}'),
+    username = case when p_username is null then username else nullif(lower(trim(p_username)), '') end,
+    display_name = case when p_display_name is null then display_name else nullif(trim(p_display_name), '') end,
+    home_city = case when p_home_city is null then home_city else nullif(trim(p_home_city), '') end,
+    favorite_cuisines = coalesce(p_favorite_cuisines, favorite_cuisines),
     onboarded_at = coalesce(onboarded_at, now())
   where id = uid
   returning * into result;

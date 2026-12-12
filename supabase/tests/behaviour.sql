@@ -2,7 +2,8 @@
 \set ON_ERROR_STOP 1
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com', '{"display_name":"Ava"}'),
-  ('00000000-0000-0000-0000-00000000000b', 'b@example.com', '{}');
+  ('00000000-0000-0000-0000-00000000000b', 'b@example.com', '{}'),
+  ('00000000-0000-0000-0000-00000000000c', 'c@example.com', '{"full_name":"Cleo Google","picture":"https://example.com/c.png"}');
 
 create function pg_temp.as_user(u text) returns void language sql as $$
   select set_config('request.jwt.claim.sub', u, false) $$;
@@ -17,6 +18,18 @@ select pg_temp.check(
   (select count(*) from ratings) + (select count(*) from ranked_entries) + (select count(*) from want_to_go)
   + (select count(*) from user_rubrics) + (select count(*) from follows) + (select count(*) from comparisons) = 0,
   'new accounts start blank: no ratings, list, want to go, rubric edits or follows');
+
+select pg_temp.check((select display_name = 'Cleo Google' and avatar_url is not null from profiles where id = '00000000-0000-0000-0000-00000000000c'),
+  'Google/Apple name and photo fill the profile');
+
+-- Onboarding with nothing filled in keeps the provider's name and still finishes
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select complete_onboarding();
+select pg_temp.check((select onboarded_at is not null and username is null and display_name = 'Cleo Google' from profiles where id = auth.uid()),
+  'all onboarding answers are optional');
+reset role;
+delete from auth.users where id = '00000000-0000-0000-0000-00000000000c';
 
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
