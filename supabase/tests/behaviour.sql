@@ -12,6 +12,12 @@ grant execute on all functions in schema pg_temp to authenticated;
 
 select pg_temp.check((select display_name from profiles where id = '00000000-0000-0000-0000-00000000000a') = 'Ava', 'signup creates profile');
 
+select pg_temp.check((select onboarded_at is null from profiles where id = '00000000-0000-0000-0000-00000000000a'), 'new account starts not onboarded');
+select pg_temp.check(
+  (select count(*) from ratings) + (select count(*) from ranked_entries) + (select count(*) from want_to_go)
+  + (select count(*) from user_rubrics) + (select count(*) from follows) + (select count(*) from comparisons) = 0,
+  'new accounts start blank: no ratings, list, want to go, rubric edits or follows');
+
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check(username_available('ava_eats'), 'username free');
@@ -77,7 +83,6 @@ select pg_temp.check((select display_name is null from profiles where id = '0000
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select complete_onboarding('ben', 'Ben', 'New York', '{}');
-select pg_temp.check((select count(*) from suggested_people()) = 1, 'suggests Ava');
 select pg_temp.check((select count(*) from feed()) = 0, 'empty feed before following');
 insert into follows (followee_id) values ('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check((select count(*) from feed()) = 1, 'feed shows followed rating');

@@ -1,4 +1,5 @@
--- Starter restaurants (New York) so a brand-new account has places to rate.
+-- Starter restaurant catalog (New York), so there are places to rate until real place search exists.
+-- This is shared reference data only: it gives no account any ratings, lists or follows.
 -- Slugs match the app's mock ids. Safe to run more than once.
 insert into public.restaurants (slug, name, cuisine, cuisine_label, neighborhood, city, price, source, created_by) values
   ('lilia', 'Lilia', 'italian', null, 'Williamsburg', 'New York', '$$$', 'seed', null),

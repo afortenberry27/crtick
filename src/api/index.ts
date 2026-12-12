@@ -2,7 +2,7 @@
 // so the contract lives in one place. Each function throws an ApiError on failure.
 import type { Criterion, Cuisine, Scores } from '../data';
 import { supabase } from '../lib/supabase';
-import type { FeedEntry, PersonSuggestion, Profile, RankedEntry, Rating, RestaurantCard } from './types';
+import type { FeedEntry, Profile, RankedEntry, Rating, RestaurantCard } from './types';
 
 export * from './types';
 
@@ -82,10 +82,6 @@ export async function updateProfile(
 ) {
   const id = await uid();
   check(await supabase.from('profiles').update(patch).eq('id', id));
-}
-
-export async function suggestedPeople(limit = 20): Promise<PersonSuggestion[]> {
-  return check(await supabase.rpc('suggested_people', { p_limit: limit })) as PersonSuggestion[];
 }
 
 // ---- Rubrics ----------------------------------------------------------------
@@ -223,7 +219,7 @@ export async function setWantToGo(restaurantId: string, saved: boolean) {
   }
 }
 
-// ---- Friends and feed ----------------------------------------------------------
+// ---- Friends and feed (later: the app has no social features yet) -------------
 
 export async function follow(userId: string) {
   const follower_id = await uid();

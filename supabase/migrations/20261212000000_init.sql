@@ -461,7 +461,7 @@ language sql stable set search_path = '' as $$
   group by s.key;
 $$;
 
--- Feed: ratings from people you follow, newest first. Page with p_before (the last created_at you saw).
+-- Feed (not used by the app yet; social features come later): ratings from people you follow, newest first. Page with p_before (the last created_at you saw).
 -- highlights are the rater's top three criteria, in their own words.
 create function public.feed(p_limit integer default 30, p_before timestamptz default null)
 returns table (
@@ -488,21 +488,6 @@ language sql stable set search_path = '' as $$
   limit least(greatest(p_limit, 1), 100);
 $$;
 
--- Onboarding: people to follow, most active first, skipping you and people you already follow.
-create function public.suggested_people(p_limit integer default 20)
-returns table (id uuid, username text, display_name text, avatar_url text, home_city text, ratings bigint)
-language sql stable set search_path = '' as $$
-  select p.id, p.username, p.display_name, p.avatar_url, p.home_city, count(t.id)
-  from public.profiles p
-  left join public.ratings t on t.user_id = p.id
-  where p.id <> auth.uid() and p.onboarded_at is not null
-    and not exists (select 1 from public.follows f where f.follower_id = auth.uid() and f.followee_id = p.id)
-  group by p.id
-  order by (p.home_city is not distinct from (select home_city from public.profiles where id = auth.uid())) desc,
-           count(t.id) desc, p.created_at
-  limit least(greatest(p_limit, 1), 50);
-$$;
-
 -- Account deletion (the App Store requires it). Removes the login and, by cascade, all their data.
 create function public.delete_account() returns void
 language plpgsql security definer set search_path = '' as $$
@@ -522,7 +507,6 @@ grant execute on function
   public.restaurant_cards(uuid[], text, text, integer, integer),
   public.restaurant_criteria(uuid),
   public.feed(integer, timestamptz),
-  public.suggested_people(integer),
   public.delete_account()
 to authenticated;
 -- Used inside CHECK constraints and triggers.
