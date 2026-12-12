@@ -1,37 +1,60 @@
+import { Bungee_400Regular } from '@expo-google-fonts/bungee';
+import { Inter_400Regular, Inter_500Medium, Inter_700Bold, Inter_900Black } from '@expo-google-fonts/inter';
+import { Shrikhand_400Regular } from '@expo-google-fonts/shrikhand';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { Suspense } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { migrate } from '../src/db';
-import { colors } from '../src/ui';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StoreProvider, useStore } from '../src/store';
+import { color } from '../src/theme';
 
-function Loading() {
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function Root() {
+  const { ready } = useStore();
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_700Bold,
+    Inter_900Black,
+    Shrikhand_400Regular,
+    Bungee_400Regular,
+  });
+  const loaded = fontsLoaded && ready;
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded]);
+  if (!loaded) return null;
+
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
-      <ActivityIndicator color={colors.accent} />
-    </View>
+    <>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: color.surface.canvas },
+          animation: 'slide_from_right',
+        }}
+      >
+        <Stack.Screen name="index" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="restaurant/[id]" />
+        <Stack.Screen name="rate/[id]" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="compare/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="rubric/[cuisine]" />
+      </Stack>
+    </>
   );
 }
 
 export default function RootLayout() {
   return (
-    <Suspense fallback={<Loading />}>
-      <SQLiteProvider databaseName="crtick.db" onInit={migrate} useSuspense>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerTintColor: colors.accent,
-            headerTitleStyle: { color: colors.text },
-            contentStyle: { backgroundColor: colors.bg },
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="restaurant/[id]" options={{ title: 'Restaurant' }} />
-          <Stack.Screen name="rubric/[id]" options={{ title: 'Edit rubric' }} />
-          <Stack.Screen name="rate" options={{ title: 'Rate a dish', presentation: 'modal' }} />
-        </Stack>
-      </SQLiteProvider>
-    </Suspense>
+    <SafeAreaProvider>
+      <StoreProvider>
+        <Root />
+      </StoreProvider>
+    </SafeAreaProvider>
   );
 }

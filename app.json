@@ -1,19 +1,29 @@
 {
   "expo": {
-    "name": "crtick",
+    "name": "Crtick",
     "slug": "crtick",
     "scheme": "crtick",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#F3ECDC",
+    "ios": {
+      "supportsTablet": false
+    },
     "web": {
       "bundler": "metro",
       "output": "single"
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#E2231A"
+        }
+      ]
     ]
   }
 }
