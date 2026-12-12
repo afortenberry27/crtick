@@ -13,19 +13,23 @@ The look comes from the Figma file "crtick" (v2): a Swiss foundation (6-column g
 - **Rate, step 2 (head to head)**: "Which did you prefer?" Each answer halves the range, so a list of n places takes about log2(n+1) comparisons. You can also skip, or pick "about the same".
 - **Lists**: your ranked list (the place you just ranked flashes), want to go, and recs.
 - **Search**: browse by cuisine or search by name, neighborhood or cuisine.
-- **You**: your stats and your rubrics.
+- **You**: your stats and a link to your rubrics.
 
 ### Rubrics you can edit
 
-Different foods care about different things, so each cuisine has its own default rubric. Pho starts with broth depth, broth aroma, noodles, meat, herbs and value, and sushi starts with fish, rice, variety, presentation and value. In **You → Your rubrics**, or **Edit rubric** on a place or while rating, you can:
+Different foods care about different things, so each food style has its own default rubric. For example, Pho starts with Broth (counts double), Noodles, Herbs & garnish, and Beef & toppings. Pizza starts with Crust (×2), Sauce, Cheese and Toppings. Open **You → Rubrics**, or **Edit rubric** while rating or on a food style page, to:
 
-- rename a criterion and its hint
-- set how much it counts (×1, ×2, ×3) and see its share of the score
-- move criteria up or down
-- remove one (with undo) or add a new one
+- drag criteria to reorder them, or move them up and down with a screen reader
+- set a criterion to count once or double (×1 / ×2)
+- remove a criterion, or add one from the suggestions with one tap ("Suggested for pho": Spice, Portion, Value…)
+- add a custom criterion in the sheet: name, what to judge, weight
 - reset to the default
 
-Changes save as you go and apply to every place of that cuisine. The defaults live in `src/data.ts` (`DEFAULT_RUBRICS`).
+A rubric keeps 2 to 6 criteria. Edits are a draft until you tap Save, and Cancel asks before throwing them away. Edited rubrics get a pink EDITED pill. The defaults and suggestions are in `src/data.ts`.
+
+### Food styles
+
+**Search → See all 9** opens the Food styles grid. You can sort it by most rated, A–Z, near me or my rubrics, and there's a tile for suggesting a new style. Each style has its own page with stats, the rubric it's judged on (plus an edit link), and its top spots under Top rated, Near me and Want to go. The cuisine label on a restaurant page links to its style.
 
 ### Micro-interactions
 
@@ -68,7 +72,10 @@ app/
   restaurant/[id].tsx     Restaurant page
   rate/[id].tsx           Rate, step 1: rubric
   compare/[id].tsx        Rate, step 2: head to head, then the result
-  rubric/[cuisine].tsx    Rubric editor
+  rubrics.tsx             All rubrics (You → Rubrics)
+  rubric/[cuisine].tsx    Edit a rubric, add-criterion sheet
+  styles.tsx              Food styles grid
+  style/[cuisine].tsx     One food style: stats, rubric, top spots
 src/
   theme.ts                Design tokens from Figma (palette, type, spacing, motion)
   data.ts                 Mock data, default rubrics, scoring

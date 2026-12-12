@@ -1,12 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CUISINES,
   type Criterion,
   type Cuisine,
   defaultRubric,
   MY_LIST_SEED,
   type Rubric,
+  RUBRIC_ORDER,
   type Scores,
   WANT_TO_GO_SEED,
 } from './data';
@@ -27,10 +27,10 @@ type Persisted = {
   onboarded: boolean;
 };
 
-const STORAGE_KEY = 'crtick:v1';
+const STORAGE_KEY = 'crtick:v2';
 
 const defaultRubrics = (): Rubrics =>
-  Object.fromEntries(CUISINES.map((c) => [c.key, defaultRubric(c.key)])) as Rubrics;
+  Object.fromEntries(RUBRIC_ORDER.map((c) => [c, defaultRubric(c)])) as Rubrics;
 
 type Store = {
   ready: boolean;

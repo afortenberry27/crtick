@@ -53,7 +53,10 @@ export default function RestaurantPage() {
       />
       <ScrollView contentContainerStyle={{ paddingHorizontal: grid.margin, paddingBottom: insets.bottom + 100 }}>
         <Label color={color.text.accent} style={{ marginTop: 6 }}>
-          {(r.cuisineLabel ?? cuisineLabel(r.cuisine))} · {r.neighborhood} · {r.price}
+          <Text onPress={() => router.push(`/style/${r.cuisine}`)} accessibilityRole="link" style={{ textDecorationLine: 'underline' }}>
+            {r.cuisineLabel ?? cuisineLabel(r.cuisine)}
+          </Text>{' '}
+          · {r.neighborhood} · {r.price}
         </Label>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
           <Text style={[type.displayL, { fontSize: nameSize, lineHeight: nameSize * 0.92, letterSpacing: -nameSize * 0.05, flex: 1, color: color.text.primary, marginTop: 4 }]}>

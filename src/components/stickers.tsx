@@ -112,6 +112,15 @@ export function Stamp({ size = 110, style }: { size?: number; style?: StyleProp<
   );
 }
 
+/** Small pink "Edited" pill, Bungee type. */
+export function EditedPill() {
+  return (
+    <View style={{ backgroundColor: palette.pink, borderWidth: 2, borderColor: palette.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+      <Text style={{ fontFamily: font.badge, fontSize: 10, letterSpacing: 0.6, color: palette.ink }}>EDITED</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   pill: {
     borderRadius: 999,

@@ -1,15 +1,17 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { Label, Page, PressScale, Rule } from '../../src/components/controls';
 import { RowRule } from '../../src/components/rows';
 import { FoodSticker } from '../../src/components/stickers';
-import { CUISINES, cuisineLabel } from '../../src/data';
+import { RUBRIC_NAMES, RUBRIC_ORDER } from '../../src/data';
 import { CountUp, FadeInUp, haptic } from '../../src/motion';
 import { useStore } from '../../src/store';
 import { color, grid, motion, palette, type } from '../../src/theme';
 
 export default function You() {
-  const { list, wantToGo, rubrics, isRubricEdited } = useStore();
+  const { list, wantToGo, isRubricEdited } = useStore();
+  const edited = RUBRIC_ORDER.filter(isRubricEdited);
   const avg = list.length ? list.reduce((s, e) => s + e.score, 0) / list.length : 0;
 
   return (
@@ -38,44 +40,37 @@ export default function You() {
           ))}
         </View>
 
-        <View style={{ paddingHorizontal: grid.margin, marginTop: 24, gap: 4 }}>
-          <Label>Your rubrics</Label>
-          <Text style={[type.bodySmall, { color: color.text.muted }]}>
-            Each food gets scored on what matters for it. Tap one to rename, reweight, reorder, add or remove criteria.
-          </Text>
-        </View>
-        <View style={{ marginTop: 8 }}>
-          {CUISINES.map((c, i) => {
-            const rubric = rubrics[c.key];
-            const edited = isRubricEdited(c.key);
-            return (
-              <FadeInUp key={c.key} delay={200 + i * 40} distance={8}>
-                <PressScale
-                  onPress={() => {
-                    haptic.tap();
-                    router.push(`/rubric/${c.key}`);
-                  }}
-                  accessibilityLabel={`Edit ${cuisineLabel(c.key)} rubric`}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: grid.margin, paddingVertical: 10, backgroundColor: color.surface.canvas }}>
-                    <FoodSticker cuisine={c.key} size={40} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={[type.heading, { fontSize: 18, color: color.text.primary }]}>{cuisineLabel(c.key)}</Text>
-                      <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={1}>
-                        {rubric.criteria.map((x) => x.label).join(' · ') || 'No criteria'}
-                      </Text>
-                    </View>
-                    {edited ? <Label color={color.text.accent}>Edited</Label> : null}
-                    <Label>→</Label>
-                  </View>
-                </PressScale>
-                <View style={{ paddingHorizontal: grid.margin }}>
-                  <RowRule />
-                </View>
-              </FadeInUp>
-            );
-          })}
-        </View>
+        <FadeInUp delay={240} style={{ marginTop: 24 }}>
+          <Label style={{ paddingHorizontal: grid.margin, marginBottom: 4 }}>Settings</Label>
+          <View style={{ paddingHorizontal: grid.margin }}>
+            <RowRule />
+          </View>
+          <PressScale
+            onPress={() => {
+              haptic.tap();
+              router.push('/rubrics');
+            }}
+            accessibilityLabel="Rubrics"
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: grid.margin, paddingVertical: 14, backgroundColor: color.surface.canvas }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[type.heading, { color: color.text.primary }]}>Rubrics</Text>
+                <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={1}>
+                  {edited.length ? `${edited.map((c) => RUBRIC_NAMES[c]).join(', ')} edited · ` : ''}What you judge for each food
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                {RUBRIC_ORDER.slice(0, 3).map((c, i) => (
+                  <FoodSticker key={c} cuisine={c} size={34} style={{ marginLeft: i ? -10 : 0 }} />
+                ))}
+              </View>
+              <Ionicons name="arrow-forward" size={22} color={palette.ink} />
+            </View>
+          </PressScale>
+          <View style={{ paddingHorizontal: grid.margin }}>
+            <RowRule />
+          </View>
+        </FadeInUp>
       </ScrollView>
     </Page>
   );
