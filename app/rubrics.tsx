@@ -25,7 +25,7 @@ export default function Rubrics() {
           <Text style={[type.displayL, { color: color.text.primary }]}>Rubrics</Text>
           <Rule weight={3} />
           <Text style={[type.bodySmall, { color: color.text.muted, marginTop: 6 }]}>
-            Every food style gets its own rubric. Crtick starts you with smart defaults; edit any of them to judge food your way.
+            Every food style gets its own rubric. Secret Menu starts you with smart defaults; edit any of them to judge food your way.
           </Text>
         </View>
         <View style={{ marginTop: 12 }}>

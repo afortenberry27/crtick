@@ -46,8 +46,8 @@ export default function Lists() {
     const text = list
       .map((e, i) => `${i + 1}. ${byId(e.id)?.name} ${e.score.toFixed(1)}`)
       .join('\n');
-    if (Platform.OS === 'web') navigator.clipboard?.writeText(`My Crtick list\n${text}`).catch(() => {});
-    else Share.share({ message: `My Crtick list\n${text}` }).catch(() => {});
+    if (Platform.OS === 'web') navigator.clipboard?.writeText(`My Secret Menu list\n${text}`).catch(() => {});
+    else Share.share({ message: `My Secret Menu list\n${text}` }).catch(() => {});
   };
 
   return (

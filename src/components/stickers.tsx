@@ -107,7 +107,7 @@ export function Stamp({ size = 110, style }: { size?: number; style?: StyleProp<
     <Image
       source={require('../../assets/stickers/stamp.png')}
       style={[{ width: size, height: size }, style]}
-      accessibilityLabel="Certified No.1 Crtick"
+      accessibilityLabel="Certified No.1"
     />
   );
 }

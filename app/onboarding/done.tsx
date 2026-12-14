@@ -21,7 +21,7 @@ export default function Done() {
   return (
     <Page bg={palette.red}>
       <View style={{ paddingHorizontal: grid.margin, paddingTop: 16 }}>
-        <Label>Crtick</Label>
+        <Label>Secret Menu</Label>
       </View>
       <View style={{ flex: 1, paddingHorizontal: grid.margin, justifyContent: 'center' }}>
         <FadeInUp>

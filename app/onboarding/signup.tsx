@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, TopBar } from '../../src/components/controls';
 import { StepBar } from '../../src/components/StepBar';
@@ -15,6 +15,8 @@ export default function SignUp() {
   const signin = mode === 'signin';
   const { setEmail, finishOnboarding, list } = useStore();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const titleSize = width < 360 ? 52 : 64;
   const [email, setEmailText] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -52,13 +54,13 @@ export default function SignUp() {
         <ScrollView contentContainerStyle={{ padding: grid.margin, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 8 }}>
             <FadeInUp>
-              <Text style={[type.displayXL, { fontSize: 64, lineHeight: 58, letterSpacing: -3.5, color: color.text.primary }]}>
-                {signin ? 'Welcome\nback.' : 'Join\nCrtick.'}
+              <Text style={[type.displayXL, { fontSize: titleSize, lineHeight: titleSize * 0.9, letterSpacing: -titleSize * 0.055, color: color.text.primary }]}>
+                {signin ? 'Welcome\nback.' : 'Join\nSecret\nMenu.'}
               </Text>
             </FadeInUp>
             <SlapIn delay={300} rotate={12}>
               <Float amplitude={4}>
-                <Image source={require('../../assets/stickers/critics-club.png')} style={{ width: 116, height: 116 }} accessibilityLabel="Critics Club stamp" />
+                <Image source={require('../../assets/stickers/critics-club.png')} style={{ width: width < 360 ? 92 : 116, height: width < 360 ? 92 : 116 }} accessibilityLabel="Critics Club stamp" />
               </Float>
             </SlapIn>
           </View>

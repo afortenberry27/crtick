@@ -1,4 +1,6 @@
-# Crtick
+# Secret Menu
+
+_Formerly Crtick. The repo, package name, URL scheme and storage keys still say `crtick` so links, sign-in redirects and saved data keep working._
 
 Rate what you eat. Rank where you go. A restaurant rating app for iPhone, Android and the web, built with Expo (React Native).
 

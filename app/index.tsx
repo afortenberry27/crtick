@@ -64,20 +64,20 @@ export default function Welcome() {
     haptic.thunk();
     router.push(mode ? '/onboarding/signup?mode=signin' : '/onboarding/signup');
   };
-  const wordSize = Math.min(150, (width - grid.margin * 2) * 0.46);
+  const wordSize = Math.min(124, (width - grid.margin * 2) * 0.28);
   const disc = Math.min(width * 0.8, 320);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={styles.header}>
-        <Label>Crtick — restaurant ratings</Label>
+        <Label>Secret Menu — restaurant ratings</Label>
         <Label>No. 002</Label>
       </View>
 
       <View style={{ paddingHorizontal: grid.margin, marginTop: 8 }}>
-        <DropWord text="Crt" delay={0} size={wordSize} />
-        <View style={{ paddingLeft: wordSize * 0.42 }}>
-          <DropWord text="ick." delay={200} size={wordSize} />
+        <DropWord text="Secret" delay={0} size={wordSize} />
+        <View style={{ paddingLeft: wordSize * 0.5 }}>
+          <DropWord text="Menu." delay={300} size={wordSize} />
         </View>
       </View>
 
