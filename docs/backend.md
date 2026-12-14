@@ -13,12 +13,18 @@ row level security so the app can talk to the database directly without a server
 
 ## Setup
 
-1. Apply `supabase/migrations/*.sql` in order, then `supabase/seed.sql` (12 starter NYC places).
+1. Apply `supabase/migrations/*.sql` in order, then `supabase/seed.sql`. The seed adds only the
+   shared restaurant catalog (12 NYC places to rate); it gives no account any ratings or lists.
    With the Supabase CLI: `supabase db push` then `psql ... -f supabase/seed.sql`, or paste them
    into the dashboard's SQL editor.
 2. Auth > Providers > Email: keep it on. Auth > Email Templates > Magic Link: include `{{ .Token }}`
    so the email carries a 6-digit code (the app signs in with a code, which avoids deep links).
-3. Copy `.env.example` to `.env` with the project URL and anon key (Project settings > API).
+3. Apple and Google sign-in (Auth > Providers): turn on Google with an OAuth client ID and secret
+   from Google Cloud, and Apple with a Services ID, team ID, key ID and .p8 key from an Apple
+   Developer account. Then add the redirect URLs under Auth > URL Configuration: `crtick://auth/callback`
+   for the app, `exp://**` while testing in Expo Go, and the web URLs (the Vercel domain and
+   `http://localhost:8081/`).
+4. Copy `.env.example` to `.env` with the project URL and anon key (Project settings > API).
    For the Vercel web build, add the same two variables in Vercel's project settings.
 
 ## Testing the schema
@@ -55,10 +61,15 @@ Signed-out visitors can read nothing.
 The app calls the backend only through `src/api/index.ts`. Wrap the app in `AuthProvider`
 (`src/auth.tsx`) and route on it:
 
-- no `session` → sign in: `sendEmailCode(email)`, then `verifyEmailCode(email, code)`
-- `needsOnboarding` → onboarding screens. Check names with `isUsernameAvailable`, offer people
-  from `suggestedPeople()` to `follow`, and finish with
-  `completeOnboarding({ username, displayName, homeCity, favoriteCuisines })`
+- no `session` → sign in: `signInWithProvider('apple' | 'google')`, or `sendEmailCode(email)` then
+  `verifyEmailCode(email, code)`. A new Apple/Google account's profile starts with the name and photo
+  the provider shares.
+- `needsOnboarding` → onboarding screens. Check names with `isUsernameAvailable` and finish with
+  `completeOnboarding({ username?, displayName?, homeCity?, favoriteCuisines? })`. Every field is
+  optional; one left out keeps what the profile has.
+
+A new account starts blank: no ratings, ranked list, want-to-go, rubric edits or follows. Every
+rubric is the default until the person edits it. The app shouldn't show seeded lists to a signed-in user.
 - otherwise → the tabs
 
 | Store action today | Backend call |
@@ -70,14 +81,17 @@ The app calls the backend only through `src/api/index.ts`. Wrap the app in `Auth
 | `wantToGo`, `toggleSaved` | `getWantToGo`, `setWantToGo(id, saved)` |
 | `RESTAURANTS`, `byId` | `searchRestaurants`, `getRestaurants(ids)`, `getRestaurantBySlug` |
 | `communityScore` | `getCriterionAverages(restaurantId)` |
-| `FEED` | `getFeed({ before })` |
-| — | `recordComparison`, `follow`, `unfollow`, `deleteAccount` |
+| — | `recordComparison`, `deleteAccount` |
 
 Restaurant ids from the backend are UUIDs; use `slug` in routes to keep today's URLs.
 
 ## Not done yet
 
+- Social features (feed, follows, friend stats). The tables and `getFeed` / `follow` exist but
+  the app doesn't use them yet.
+
 - Real place data (search any restaurant): a Supabase Edge Function in front of a places API
   such as Google Places, which needs an API key.
-- Sign in with Apple / Google (Apple needs an Apple Developer account).
+- Native Sign in with Apple button on iOS (`expo-apple-authentication`). The browser flow works
+  today; App Store review expects the native one in an iOS release.
 - Profile photos (Supabase Storage bucket).

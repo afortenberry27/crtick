@@ -66,12 +66,3 @@ export type FeedEntry = {
   /** Top three criteria in the rater's own words: [label, score]. */
   highlights: [string, number][];
 };
-
-export type PersonSuggestion = {
-  id: string;
-  username: string | null;
-  display_name: string | null;
-  avatar_url: string | null;
-  home_city: string | null;
-  ratings: number;
-};

@@ -1,8 +1,11 @@
 // Every call the app makes to the backend. Screens and the store use these, never supabase directly,
 // so the contract lives in one place. Each function throws an ApiError on failure.
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 import type { Criterion, Cuisine, Scores } from '../data';
 import { supabase } from '../lib/supabase';
-import type { FeedEntry, PersonSuggestion, Profile, RankedEntry, Rating, RestaurantCard } from './types';
+import type { FeedEntry, Profile, RankedEntry, Rating, RestaurantCard } from './types';
 
 export * from './types';
 
@@ -16,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-function check<T>(res: { data: T; error: { message: string; code?: string } | null }): T {
+function check<R extends { data: unknown; error: { message: string; code?: string } | null }>(res: R): R['data'] {
   if (res.error) throw new ApiError(res.error.message, res.error.code);
   return res.data;
 }
@@ -37,6 +40,37 @@ export async function sendEmailCode(email: string) {
 
 export async function verifyEmailCode(email: string, code: string) {
   return check(await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' }));
+}
+
+export type OAuthProvider = 'apple' | 'google';
+
+/** Where Apple/Google send people back. Add it to Supabase: Auth > URL Configuration > Redirect URLs. */
+export const oauthRedirectUrl = () =>
+  Platform.OS === 'web' ? `${window.location.origin}/` : Linking.createURL('auth/callback');
+
+/**
+ * Sign in with Apple or Google. Creates the account if it's new.
+ * On web the page navigates away and comes back signed in, so this never resolves there.
+ * In the app it opens a browser sheet and resolves once signed in, or with null if the person closed it.
+ */
+export async function signInWithProvider(provider: OAuthProvider) {
+  const redirectTo = oauthRedirectUrl();
+  if (Platform.OS === 'web') {
+    check(await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } }));
+    return new Promise<never>(() => {});
+  }
+  const { url } = check(
+    await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } }),
+  );
+  if (!url) throw new ApiError('Sign-in could not start', 'oauth_no_url');
+  const result = await WebBrowser.openAuthSessionAsync(url, redirectTo);
+  if (result.type !== 'success') return null;
+  const params = new URL(result.url).searchParams;
+  const error = params.get('error_description') ?? params.get('error');
+  if (error) throw new ApiError(error, 'oauth_error');
+  const code = params.get('code');
+  if (!code) throw new ApiError('Sign-in did not finish', 'oauth_no_code');
+  return check(await supabase.auth.exchangeCodeForSession(code));
 }
 
 export async function signOut() {
@@ -61,18 +95,19 @@ export async function isUsernameAvailable(username: string): Promise<boolean> {
   return check(await supabase.rpc('username_available', { p_username: username })) as boolean;
 }
 
-export async function completeOnboarding(input: {
-  username: string;
-  displayName: string;
-  homeCity?: string;
-  favoriteCuisines?: Cuisine[];
-}): Promise<Profile> {
+/**
+ * Finish onboarding. Every field is optional: leave one out to keep what the profile already has
+ * (e.g. the name from Apple or Google), or pass '' to clear it.
+ */
+export async function completeOnboarding(
+  input: { username?: string; displayName?: string; homeCity?: string; favoriteCuisines?: Cuisine[] } = {},
+): Promise<Profile> {
   return check(
     await supabase.rpc('complete_onboarding', {
-      p_username: input.username,
-      p_display_name: input.displayName,
+      p_username: input.username ?? null,
+      p_display_name: input.displayName ?? null,
       p_home_city: input.homeCity ?? null,
-      p_favorite_cuisines: input.favoriteCuisines ?? [],
+      p_favorite_cuisines: input.favoriteCuisines ?? null,
     }),
   ) as Profile;
 }
@@ -82,10 +117,6 @@ export async function updateProfile(
 ) {
   const id = await uid();
   check(await supabase.from('profiles').update(patch).eq('id', id));
-}
-
-export async function suggestedPeople(limit = 20): Promise<PersonSuggestion[]> {
-  return check(await supabase.rpc('suggested_people', { p_limit: limit })) as PersonSuggestion[];
 }
 
 // ---- Rubrics ----------------------------------------------------------------
@@ -223,7 +254,7 @@ export async function setWantToGo(restaurantId: string, saved: boolean) {
   }
 }
 
-// ---- Friends and feed ----------------------------------------------------------
+// ---- Friends and feed (later: the app has no social features yet) -------------
 
 export async function follow(userId: string) {
   const follower_id = await uid();

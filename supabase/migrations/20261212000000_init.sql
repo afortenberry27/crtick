@@ -25,8 +25,15 @@ create unique index profiles_username_key on public.profiles (username);
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, display_name)
-  values (new.id, nullif(new.raw_user_meta_data ->> 'display_name', ''));
+  -- Email sign-up may pass display_name; Google and Apple pass full_name or name (Apple only on first sign-in).
+  insert into public.profiles (id, display_name, avatar_url)
+  values (
+    new.id,
+    left(nullif(trim(coalesce(new.raw_user_meta_data ->> 'display_name',
+                              new.raw_user_meta_data ->> 'full_name',
+                              new.raw_user_meta_data ->> 'name')), ''), 50),
+    nullif(coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture'), '')
+  );
   return new;
 end;
 $$;
@@ -322,9 +329,11 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Onboarding: save the answers and mark the account as onboarded, in one step.
+-- Every answer is optional: a null keeps what the profile already has (e.g. the name from Google or Apple),
+-- and an empty string clears it.
 create function public.complete_onboarding(
-  p_username text,
-  p_display_name text,
+  p_username text default null,
+  p_display_name text default null,
   p_home_city text default null,
   p_favorite_cuisines text[] default '{}'
 ) returns public.profiles
@@ -337,10 +346,10 @@ begin
     raise exception 'unknown cuisine' using errcode = '22023';
   end if;
   update public.profiles set
-    username = lower(trim(p_username)),
-    display_name = nullif(trim(p_display_name), ''),
-    home_city = nullif(trim(p_home_city), ''),
-    favorite_cuisines = coalesce(p_favorite_cuisines, '{}'),
+    username = case when p_username is null then username else nullif(lower(trim(p_username)), '') end,
+    display_name = case when p_display_name is null then display_name else nullif(trim(p_display_name), '') end,
+    home_city = case when p_home_city is null then home_city else nullif(trim(p_home_city), '') end,
+    favorite_cuisines = coalesce(p_favorite_cuisines, favorite_cuisines),
     onboarded_at = coalesce(onboarded_at, now())
   where id = uid
   returning * into result;
@@ -461,7 +470,7 @@ language sql stable set search_path = '' as $$
   group by s.key;
 $$;
 
--- Feed: ratings from people you follow, newest first. Page with p_before (the last created_at you saw).
+-- Feed (not used by the app yet; social features come later): ratings from people you follow, newest first. Page with p_before (the last created_at you saw).
 -- highlights are the rater's top three criteria, in their own words.
 create function public.feed(p_limit integer default 30, p_before timestamptz default null)
 returns table (
@@ -488,21 +497,6 @@ language sql stable set search_path = '' as $$
   limit least(greatest(p_limit, 1), 100);
 $$;
 
--- Onboarding: people to follow, most active first, skipping you and people you already follow.
-create function public.suggested_people(p_limit integer default 20)
-returns table (id uuid, username text, display_name text, avatar_url text, home_city text, ratings bigint)
-language sql stable set search_path = '' as $$
-  select p.id, p.username, p.display_name, p.avatar_url, p.home_city, count(t.id)
-  from public.profiles p
-  left join public.ratings t on t.user_id = p.id
-  where p.id <> auth.uid() and p.onboarded_at is not null
-    and not exists (select 1 from public.follows f where f.follower_id = auth.uid() and f.followee_id = p.id)
-  group by p.id
-  order by (p.home_city is not distinct from (select home_city from public.profiles where id = auth.uid())) desc,
-           count(t.id) desc, p.created_at
-  limit least(greatest(p_limit, 1), 50);
-$$;
-
 -- Account deletion (the App Store requires it). Removes the login and, by cascade, all their data.
 create function public.delete_account() returns void
 language plpgsql security definer set search_path = '' as $$
@@ -522,7 +516,6 @@ grant execute on function
   public.restaurant_cards(uuid[], text, text, integer, integer),
   public.restaurant_criteria(uuid),
   public.feed(integer, timestamptz),
-  public.suggested_people(integer),
   public.delete_account()
 to authenticated;
 -- Used inside CHECK constraints and triggers.

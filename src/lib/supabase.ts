@@ -16,6 +16,8 @@ export const supabase = createClient(url ?? 'http://localhost:54321', anonKey ??
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',
+    // Code exchange for Apple/Google sign-in through the browser.
+    flowType: 'pkce',
   },
 });
 

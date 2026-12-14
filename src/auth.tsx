@@ -12,7 +12,9 @@ type AuthState = {
   needsOnboarding: boolean;
   sendEmailCode: (email: string) => Promise<void>;
   verifyEmailCode: (email: string, code: string) => Promise<void>;
-  completeOnboarding: (input: Parameters<typeof api.completeOnboarding>[0]) => Promise<void>;
+  /** Apple or Google. Resolves when signed in; on web the page reloads signed in instead. */
+  signInWithProvider: (provider: api.OAuthProvider) => Promise<void>;
+  completeOnboarding: (input?: Parameters<typeof api.completeOnboarding>[0]) => Promise<void>;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -22,7 +24,7 @@ const Ctx = createContext<AuthState | null>(null);
 
 /**
  * Wrap the app in this (outside StoreProvider). Routing rule for the app:
- *   no session        -> sign-in screen (email, then 6-digit code)
+ *   no session        -> sign-in screen (Apple, Google, or email then 6-digit code)
  *   needsOnboarding   -> onboarding screens, ending with completeOnboarding()
  *   otherwise         -> tabs
  */
@@ -66,6 +68,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { session: s } = await api.verifyEmailCode(email, code);
         setSession(s);
         await loadProfile(s);
+      },
+      signInWithProvider: async (provider) => {
+        const res = await api.signInWithProvider(provider);
+        if (res?.session) {
+          setSession(res.session);
+          await loadProfile(res.session);
+        }
       },
       completeOnboarding: async (input) => setProfile(await api.completeOnboarding(input)),
       refreshProfile: () => loadProfile(session),
