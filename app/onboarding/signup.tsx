@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, TopBar } from '../../src/components/controls';
 import { StepBar } from '../../src/components/StepBar';
-import { FadeInUp, Float, SlapIn } from '../../src/motion';
+import { FadeInUp } from '../../src/motion';
 import { continueWithProvider, isEmail, type Provider, sendEmailCode, verifyEmailCode } from '../../src/onboardingAuth';
 import { useStore } from '../../src/store';
 import { color, font, grid, palette, type } from '../../src/theme';
@@ -16,7 +16,7 @@ export default function SignUp() {
   const { setEmail, finishOnboarding, list } = useStore();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const titleSize = width < 360 ? 52 : 64;
+  const titleSize = width < 360 ? 56 : 64;
   const [email, setEmailText] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -52,18 +52,11 @@ export default function SignUp() {
       <StepBar step={1} of={4} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: grid.margin, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 8 }}>
-            <FadeInUp>
-              <Text style={[type.displayXL, { fontSize: titleSize, lineHeight: titleSize * 0.9, letterSpacing: -titleSize * 0.055, color: color.text.primary }]}>
-                {signin ? 'Welcome\nback.' : 'Join\nSecret\nMenu.'}
-              </Text>
-            </FadeInUp>
-            <SlapIn delay={300} rotate={12}>
-              <Float amplitude={4}>
-                <Image source={require('../../assets/stickers/critics-club.png')} style={{ width: width < 360 ? 92 : 116, height: width < 360 ? 92 : 116 }} accessibilityLabel="Critics Club stamp" />
-              </Float>
-            </SlapIn>
-          </View>
+          <FadeInUp style={{ marginTop: 8 }}>
+            <Text style={[type.displayXL, { fontSize: titleSize, lineHeight: titleSize * 0.9, letterSpacing: -titleSize * 0.055, color: color.text.primary }]}>
+              {signin ? 'Welcome\nback.' : 'Join\nSecret\nMenu.'}
+            </Text>
+          </FadeInUp>
           <Text style={[type.body, { color: color.text.muted }]}>
             Rate what you eat and rank where you go, judged on what matters for each food.
           </Text>
