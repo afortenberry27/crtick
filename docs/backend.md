@@ -13,8 +13,9 @@ row level security so the app can talk to the database directly without a server
 
 ## Setup
 
-1. Apply `supabase/migrations/*.sql` in order, then `supabase/seed.sql`. The seed adds only the
-   shared restaurant catalog (12 NYC places to rate); it gives no account any ratings or lists.
+1. Apply `supabase/migrations/*.sql` in order. They include the shared starter catalog of 18 Chicago
+   restaurants (a couple per food style) to rate until real place search exists. No account gets
+   any ratings or lists.
    With the Supabase CLI: `supabase db push` then `psql ... -f supabase/seed.sql`, or paste them
    into the dashboard's SQL editor.
 2. Auth > Providers > Email: keep it on. Auth > Email Templates > Magic Link: include `{{ .Token }}`
@@ -47,7 +48,7 @@ It ends with `ALL TESTS PASSED`.
 | `profiles` | One per account: username, name, city, favourite food styles, `onboarded_at` | Members |
 | `cuisines`, `default_criteria` | The 9 food styles and their default rubrics | Members (read-only) |
 | `user_rubrics` | Your edited rubric per food style. No row = default; reset deletes the row | You |
-| `restaurants` | Places. `slug` matches the app's route ids. Members can add places | Members |
+| `restaurants` | Places, keyed in routes by `slug` (e.g. `au-cheval`). Members can add places | Members |
 | `ratings` | One per person per place: rubric snapshot, scores 1–10, server-computed `overall` | Members |
 | `ranked_entries` | Your ranked list, gapless 1-based positions, changed only via functions | Members |
 | `comparisons` | Each head-to-head answer | You |
@@ -83,7 +84,8 @@ rubric is the default until the person edits it. The app shouldn't show seeded l
 | `communityScore` | `getCriterionAverages(restaurantId)` |
 | — | `recordComparison`, `deleteAccount` |
 
-Restaurant ids from the backend are UUIDs; use `slug` in routes to keep today's URLs.
+Restaurant ids from the backend are UUIDs; use `slug` in routes. The starter places are in Chicago,
+so the app's New York mock ids no longer exist on the server.
 
 ## Not done yet
 
