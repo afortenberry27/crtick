@@ -18,7 +18,14 @@ export type LastRanked = { id: string; rank: number; at: number } | null;
 type Rubrics = Record<Cuisine, Rubric>;
 
 /** Your Banger at a place: the one dish you'd tell a friend to get there. */
-export type Banger = { dish: string; why?: string; at: number };
+export type Banger = {
+  dish: string;
+  why?: string;
+  at: number;
+  /** Your own notes on the place: who you went with, what else you had, what to try next time. */
+  notes?: string;
+  again?: 'yes' | 'maybe' | 'no';
+};
 
 type Persisted = {
   v: 1;

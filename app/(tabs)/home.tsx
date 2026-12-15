@@ -24,7 +24,11 @@ export default function Home() {
           <Label color={color.text.muted}>Secret Menu</Label>
           <Text style={[type.displayM, { color: color.text.primary }]}>Bangers{'\n'}near you</Text>
           <Text style={[type.body, { color: color.text.muted }]}>The one thing to get at every spot. Tap a place, then tell us what’s the “Banger”.</Text>
-          {picked > 0 && <Label color={color.text.accent}>You’ve picked {picked} {picked === 1 ? 'Banger' : 'Bangers'}</Label>}
+          {picked > 0 && (
+            <Text onPress={() => router.push('/bangers')} accessibilityRole="link" style={[type.label, { color: color.text.accent }]}>
+              My Bangers ({picked}) · your notes →
+            </Text>
+          )}
           <Rule weight={3} style={{ marginTop: 8 }} />
         </View>
         {places.map((r, i) => {
