@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, ScoreBar, TopBar } from '../../src/components/controls';
 import { placeLine } from '../../src/components/rows';
 import { FoodSticker, TierSticker } from '../../src/components/stickers';
+import { bangerStanding, rivalsOf } from '../../src/bangerRank';
 import { byId, cuisineLabel, RUBRIC_NAMES, tierFor } from '../../src/data';
 import { CountUp, FadeInUp, Float, haptic, SlapIn, usePop } from '../../src/motion';
 import { useStore } from '../../src/store';
@@ -12,7 +13,7 @@ import { color, font, grid, hardShadow, palette, type } from '../../src/theme';
 export default function RestaurantPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = byId(id);
-  const { list, isSaved, toggleSaved, rubrics, myScores, bangers } = useStore();
+  const { list, isSaved, toggleSaved, rubrics, myScores, bangers, bangerRanks } = useStore();
   const insets = useSafeAreaInsets();
   const [saveScale, popSave] = usePop(1.3);
 
@@ -35,6 +36,8 @@ export default function RestaurantPage() {
   const standout = bars.filter((b) => b.score === best).length === 1;
   const saved = isSaved(r.id);
   const banger = bangers[r.id];
+  const standing = bangerStanding(r.id, bangers, bangerRanks);
+  const canFaceOff = banger ? rivalsOf(r.id, bangers).length > 0 : false;
   const nameSize = r.name.length > 10 ? 52 : 80;
 
   return (
@@ -87,7 +90,14 @@ export default function RestaurantPage() {
               <>
                 <Text style={[type.displayM, { fontSize: 36, lineHeight: 36, color: color.text.primary }]}>{banger.dish}</Text>
                 {banger.why ? <Text style={[type.body, { color: color.text.primary }]}>“{banger.why}”</Text> : null}
-                <Label color={color.text.primary}>Your pick</Label>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Label color={color.text.primary}>{standing ? `#${standing.rank} of ${standing.of} ${standing.kind}` : 'Your pick'}</Label>
+                  {canFaceOff && (
+                    <Text onPress={() => router.push(`/showdown/${r.id}`)} accessibilityRole="button" style={[type.label, { color: color.text.accent }]}>
+                      Face off →
+                    </Text>
+                  )}
+                </View>
               </>
             ) : (
               <>

@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, TopBar } from '../../src/components/controls';
 import { StepBar } from '../../src/components/StepBar';
+import { rivalsOf } from '../../src/bangerRank';
 import { byId } from '../../src/data';
 import { FadeInUp, haptic, SlapIn } from '../../src/motion';
 import { useStore } from '../../src/store';
@@ -29,10 +30,13 @@ export default function PickBanger() {
 
   if (!r) return <Page><TopBar /></Page>;
 
+  const compareHref = () => {
+    const q = new URLSearchParams({ score: score ?? '7', ...(onboarding ? { onboarding } : {}) });
+    return `/compare/${r.id}?${q.toString()}`;
+  };
   const next = () => {
-    if (inRateFlow) {
-      router.replace({ pathname: '/compare/[id]', params: { id: r.id, score: score ?? '7', ...(onboarding ? { onboarding } : {}) } });
-    } else router.back();
+    if (inRateFlow) router.replace(compareHref() as never);
+    else router.back();
   };
 
   const addDish = () => {
@@ -147,8 +151,12 @@ export default function PickBanger() {
           onPress={() => {
             if (!pick) return;
             haptic.win();
-            setBanger(r.id, { dish: pick, why: why.trim() || undefined, at: Date.now() });
-            next();
+            const b = { ...(current ?? {}), dish: pick, why: why.trim() || undefined, at: current?.at ?? Date.now() };
+            setBanger(r.id, b);
+            // Same dish at another spot of this food style? Settle which Banger wins first.
+            if (rivalsOf(r.id, { ...bangers, [r.id]: b }).length) {
+              router.replace({ pathname: '/showdown/[id]', params: { id: r.id, ...(inRateFlow ? { next: compareHref() } : {}) } });
+            } else next();
           }}
         />
         <Pressable onPress={next} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>

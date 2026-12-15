@@ -237,3 +237,32 @@ export function tierFor(score: number): Tier {
 
 /** Picked during onboarding ("What do you eat most?"). At least this many. */
 export const MIN_PICKED_STYLES = 3;
+
+/**
+ * What kind of dish this is, so a Banger only goes head to head with the same dish (pho vs pho, never pho vs spring rolls).
+ * Dishes you type yourself fall back to their own name, so "Hot honey pie" only meets another "Hot honey pie".
+ */
+const DISH_KINDS: [RegExp, string][] = [
+  [/\bpho\b/i, 'pho'],
+  [/ramen|mazemen|paitan|tonkotsu/i, 'ramen'],
+  [/taco|al pastor/i, 'taco'],
+  [/burger/i, 'burger'],
+  [/croissant/i, 'croissant'],
+  [/sourdough|loaf|boule|bread/i, 'bread'],
+  [/morning bun|cardamom bun|cinnamon (bun|roll)|sticky bun/i, 'sweet bun'],
+  [/dumpling|har gow|gyoza|pan-fried buns|xiao long/i, 'dumplings'],
+  [/\bbao\b|\bbuns?\b/i, 'bao'],
+  [/nigiri|omakase/i, 'nigiri'],
+  [/\broll/i, 'rolls'],
+  [/biryani/i, 'biryani'],
+  [/cacio|plin|tajarin|ragù|ragu|pasta|spaghetti|mafaldini|rigatoni|tagliatelle|pappardelle/i, 'pasta'],
+  [/pizza|\bpie\b/i, 'pizza'],
+  [/carnitas/i, 'carnitas'],
+  [/carne asada/i, 'carne asada'],
+];
+
+export function dishKind(dish: string): string {
+  const d = dish.trim();
+  for (const [re, kind] of DISH_KINDS) if (re.test(d)) return kind;
+  return d.toLowerCase();
+}
