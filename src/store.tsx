@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  byId,
   type Criterion,
   type Cuisine,
   defaultRubric,
@@ -90,8 +91,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!raw) return;
         const p = JSON.parse(raw) as Persisted;
         if (p.v !== 1) return;
-        setList(p.list);
-        setWantToGo(p.wantToGo);
+        // Drop places that no longer exist (the New York starters were swapped for Chicago ones).
+        setList(p.list.filter((e) => byId(e.id)));
+        setWantToGo(p.wantToGo.filter((id) => byId(id)));
         setMyScores(p.myScores);
         // Cuisines added in a later app version get their default rubric.
         setRubrics({ ...defaultRubrics(), ...p.rubrics });

@@ -186,25 +186,26 @@ export type Restaurant = {
   milesAway: number;
 };
 
+// Chicago starter places. Same slugs as the backend seed (supabase/migrations/20261215000000_chicago_starter_restaurants.sql).
 export const RESTAURANTS: Restaurant[] = [
-  { id: 'mah-ze-dahr', name: 'Mah-Ze-Dahr', cuisine: 'bakery', neighborhood: 'West Village', price: '$$', milesAway: 0.3 },
-  { id: 'lilia', name: 'Lilia', cuisine: 'italian', neighborhood: 'Williamsburg', price: '$$$', milesAway: 0.2 },
-  { id: 'via-carota', name: 'Via Carota', cuisine: 'italian', neighborhood: 'West Village', price: '$$$', milesAway: 2.1 },
-  { id: 'dhamaka', name: 'Dhamaka', cuisine: 'indian', neighborhood: 'Lower East Side', price: '$$$', milesAway: 1.6 },
-  { id: 'pho-grand', name: 'Pho Grand', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', milesAway: 0.4 },
-  { id: 'los-tacos', name: 'Los Tacos No. 1', cuisine: 'mexican', neighborhood: 'Chelsea', price: '$', milesAway: 1.2 },
-  { id: 'russ', name: 'Russ & Daughters', cuisine: 'bakery', cuisineLabel: 'Deli', neighborhood: 'Lower East Side', price: '$$', milesAway: 1.5 },
-  { id: 'ivan', name: 'Ivan Ramen', cuisine: 'ramen', neighborhood: 'Lower East Side', price: '$$', milesAway: 1.4 },
-  { id: 'nami-nori', name: 'Nami Nori', cuisine: 'sushi', neighborhood: 'West Village', price: '$$', milesAway: 2.3 },
-  { id: 'jg-burger', name: 'Smashed', cuisine: 'burgers', neighborhood: 'Lower East Side', price: '$', milesAway: 1.7 },
-  { id: 'nom-wah', name: 'Nom Wah Tea Parlor', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', milesAway: 0.5 },
-  { id: 'librae', name: 'Librae Bakery', cuisine: 'bakery', neighborhood: 'East Village', price: '$', milesAway: 1.1 },
-  { id: 'hanoi-house', name: 'Hanoi House', cuisine: 'vietnamese', neighborhood: 'East Village', price: '$$', milesAway: 1.3 },
-  { id: 'pho-bang', name: 'Pho Bang', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', milesAway: 0.6 },
-  { id: 'saigon-shack', name: 'Saigon Shack', cuisine: 'vietnamese', neighborhood: 'Greenwich Village', price: '$', milesAway: 1.9 },
-  { id: 'lucali', name: 'Lucali', cuisine: 'italian', neighborhood: 'Carroll Gardens', price: '$$', milesAway: 3.4 },
-  { id: 'la-esquina', name: 'La Esquina', cuisine: 'mexican', neighborhood: 'SoHo', price: '$$', milesAway: 0.9 },
-  { id: 'cafe-china', name: 'Cafe China', cuisine: 'chinese', neighborhood: 'Midtown', price: '$$', milesAway: 3.0 },
+  { id: 'monteverde', name: 'Monteverde', cuisine: 'italian', neighborhood: 'West Loop', price: '$$$', milesAway: 1.2 },
+  { id: 'osteria-langhe', name: 'Osteria Langhe', cuisine: 'italian', neighborhood: 'Logan Square', price: '$$$', milesAway: 4.1 },
+  { id: 'pho-777', name: 'Pho 777', cuisine: 'vietnamese', neighborhood: 'Uptown', price: '$', milesAway: 6.8 },
+  { id: 'carnitas-uruapan', name: 'Carnitas Uruapan', cuisine: 'mexican', neighborhood: 'Pilsen', price: '$', milesAway: 3.2 },
+  { id: 'taqueria-chingon', name: 'Taqueria Chingón', cuisine: 'mexican', neighborhood: 'Bucktown', price: '$', milesAway: 3.5 },
+  { id: 'frontera-grill', name: 'Frontera Grill', cuisine: 'mexican', neighborhood: 'River North', price: '$$$', milesAway: 0.6 },
+  { id: 'loaf-lounge', name: 'Loaf Lounge', cuisine: 'bakery', neighborhood: 'Avondale', price: '$', milesAway: 5.4 },
+  { id: 'hendrickx', name: 'Hendrickx Belgian Bread Crafter', cuisine: 'bakery', neighborhood: 'Streeterville', price: '$', milesAway: 0.9 },
+  { id: 'ramen-san', name: 'Ramen-san', cuisine: 'ramen', neighborhood: 'River North', price: '$$', milesAway: 0.5 },
+  { id: 'strings-ramen', name: 'Strings Ramen', cuisine: 'ramen', neighborhood: 'Chinatown', price: '$$', milesAway: 2.4 },
+  { id: 'au-cheval', name: 'Au Cheval', cuisine: 'burgers', neighborhood: 'West Loop', price: '$$', milesAway: 1.4 },
+  { id: 'small-cheval', name: 'Small Cheval', cuisine: 'burgers', neighborhood: 'Wicker Park', price: '$', milesAway: 2.9 },
+  { id: 'kyoten', name: 'Kyōten', cuisine: 'sushi', neighborhood: 'Logan Square', price: '$$$$', milesAway: 4.3 },
+  { id: 'sushi-san', name: 'Sushi-san', cuisine: 'sushi', neighborhood: 'River North', price: '$$$', milesAway: 0.4 },
+  { id: 'superkhana', name: 'Superkhana International', cuisine: 'indian', neighborhood: 'Logan Square', price: '$$', milesAway: 4.0 },
+  { id: 'ghareeb-nawaz', name: 'Ghareeb Nawaz', cuisine: 'indian', cuisineLabel: 'Indian & Pakistani', neighborhood: 'West Ridge', price: '$', milesAway: 9.1 },
+  { id: 'qing-xiang-yuan', name: 'Qing Xiang Yuan Dumplings', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', milesAway: 2.3 },
+  { id: 'minghin', name: 'MingHin Cuisine', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$$', milesAway: 2.2 },
 ];
 
 export const byId = (id: string) => RESTAURANTS.find((r) => r.id === id);
