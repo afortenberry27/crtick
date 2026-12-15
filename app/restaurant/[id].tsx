@@ -7,12 +7,12 @@ import { FoodSticker, TierSticker } from '../../src/components/stickers';
 import { byId, cuisineLabel, RUBRIC_NAMES, tierFor } from '../../src/data';
 import { CountUp, FadeInUp, Float, haptic, SlapIn, usePop } from '../../src/motion';
 import { useStore } from '../../src/store';
-import { color, grid, palette, type } from '../../src/theme';
+import { color, font, grid, hardShadow, palette, type } from '../../src/theme';
 
 export default function RestaurantPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = byId(id);
-  const { list, isSaved, toggleSaved, rubrics, myScores } = useStore();
+  const { list, isSaved, toggleSaved, rubrics, myScores, bangers } = useStore();
   const insets = useSafeAreaInsets();
   const [saveScale, popSave] = usePop(1.3);
 
@@ -34,6 +34,7 @@ export default function RestaurantPage() {
   // Only call out a best criterion when one actually stands out.
   const standout = bars.filter((b) => b.score === best).length === 1;
   const saved = isSaved(r.id);
+  const banger = bangers[r.id];
   const nameSize = r.name.length > 10 ? 52 : 80;
 
   return (
@@ -70,6 +71,32 @@ export default function RestaurantPage() {
             <FoodSticker cuisine={r.cuisine} size={84} style={{ transform: [{ rotate: '10deg' }] }} />
           </Float>
         </View>
+
+        {/* The Banger: the one thing to get here. Only yours for now; friends' votes need social on the backend. */}
+        <FadeInUp delay={120} distance={8}>
+          <View style={[{ marginTop: 22, borderWidth: 2, borderColor: palette.ink, backgroundColor: banger ? palette.mustard : color.surface.card, padding: 14, gap: 6 }, hardShadow(4)]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ fontFamily: font.script, fontSize: 22, lineHeight: 28, color: palette.red }}>The Banger</Text>
+              {banger && (
+                <Text onPress={() => router.push(`/banger/${r.id}`)} accessibilityRole="button" style={[type.label, { color: color.text.primary }]}>
+                  Change
+                </Text>
+              )}
+            </View>
+            {banger ? (
+              <>
+                <Text style={[type.displayM, { fontSize: 36, lineHeight: 36, color: color.text.primary }]}>{banger.dish}</Text>
+                {banger.why ? <Text style={[type.body, { color: color.text.primary }]}>“{banger.why}”</Text> : null}
+                <Label color={color.text.primary}>Your pick</Label>
+              </>
+            ) : (
+              <>
+                <Text style={[type.body, { color: color.text.muted }]}>The one thing to get at {r.name}. Had something great here?</Text>
+                <Button title="Vote for the Banger" variant="sticker" onPress={() => router.push(`/banger/${r.id}`)} style={{ marginTop: 6 }} />
+              </>
+            )}
+          </View>
+        </FadeInUp>
 
         <View style={{ flexDirection: 'row', gap: grid.gutter * 2, marginTop: 30 }}>
           <View style={{ flex: 1, backgroundColor: mine != null ? palette.red : palette.stone, padding: 12, paddingTop: 34, minHeight: 150, justifyContent: 'space-between' }}>

@@ -37,8 +37,8 @@ export default function RateRubric() {
 
   return (
     <Page>
-      <TopBar back={r.name} right={<Label>Step 1 of 2</Label>} />
-      <StepBar step={1} of={2} />
+      <TopBar back={r.name} right={<Label>Step 1 of 3</Label>} />
+      <StepBar step={1} of={3} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: grid.margin, paddingBottom: 24, gap: 18 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10 }}>
           <Text style={[type.displayM, { color: color.text.primary, flex: 1 }]}>
@@ -81,12 +81,12 @@ export default function RateRubric() {
           )}
         </View>
         <Button
-          title={done ? 'Next: compare' : `Score ${criteria.filter((c) => scores[c.id] == null).length} more`}
+          title={done ? 'Next: the Banger' : `Score ${criteria.filter((c) => scores[c.id] == null).length} more`}
           disabled={!done}
           onPress={() => {
             haptic.thunk();
             saveScores(r.id, scores);
-            router.replace({ pathname: '/compare/[id]', params: { id: r.id, score: String(score), ...(onboarding ? { onboarding } : {}) } });
+            router.replace({ pathname: '/banger/[id]', params: { id: r.id, score: String(score), from: 'rate', ...(onboarding ? { onboarding } : {}) } });
           }}
         />
       </View>

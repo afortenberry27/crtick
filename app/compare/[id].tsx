@@ -109,8 +109,8 @@ export default function Compare() {
 
   return (
     <Page>
-      <TopBar back="Back" onBack={() => router.replace(`/rate/${r.id}`)} right={<Label>Step 2 of 2</Label>} />
-      <StepBar step={2} of={2} />
+      <TopBar back="Back" onBack={() => router.replace(`/rate/${r.id}`)} right={<Label>Step 3 of 3</Label>} />
+      <StepBar step={3} of={3} />
       <Text style={[type.displayM, { color: color.text.primary, paddingHorizontal: grid.margin, marginTop: 10, marginBottom: 12 }]}>
         Which did{'\n'}you prefer?
       </Text>

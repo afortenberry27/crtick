@@ -28,7 +28,7 @@ export default function SignUp() {
     // A returning critic on this device skips the setup steps.
     if (signin && list.length > 0) {
       finishOnboarding();
-      router.replace('/lists');
+      router.replace('/home');
     } else {
       router.push('/onboarding/styles');
     }

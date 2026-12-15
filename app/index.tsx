@@ -58,7 +58,7 @@ export default function Welcome() {
     Animated.timing(sun, { toValue: 1, duration: 700, delay: 300, easing: Easing.out(Easing.back(1.4)), useNativeDriver: native }).start();
   }, [sun]);
 
-  if (onboarded) return <Redirect href="/lists" />;
+  if (onboarded) return <Redirect href="/home" />;
 
   const start = (mode?: 'signin') => {
     haptic.thunk();

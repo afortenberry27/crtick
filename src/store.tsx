@@ -17,6 +17,9 @@ export type LastRanked = { id: string; rank: number; at: number } | null;
 
 type Rubrics = Record<Cuisine, Rubric>;
 
+/** Your Banger at a place: the one dish you'd tell a friend to get there. */
+export type Banger = { dish: string; why?: string; at: number };
+
 type Persisted = {
   v: 1;
   list: ListEntry[];
@@ -26,6 +29,7 @@ type Persisted = {
   onboarded: boolean;
   pickedStyles: Cuisine[];
   email: string | null;
+  bangers?: Record<string, Banger>;
 };
 
 // v3: new users start blank (no seeded list or want-to-go).
@@ -49,6 +53,8 @@ type Store = {
   wantToGo: string[];
   myScores: Record<string, Scores>;
   rubrics: Rubrics;
+  bangers: Record<string, Banger>;
+  setBanger: (id: string, b: Banger | null) => void;
   lastRanked: LastRanked;
   isSaved: (id: string) => boolean;
   toggleSaved: (id: string) => void;
@@ -78,6 +84,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<ListEntry[]>([]);
   const [wantToGo, setWantToGo] = useState<string[]>([]);
   const [myScores, setMyScores] = useState<Record<string, Scores>>({});
+  const [bangers, setBangers] = useState<Record<string, Banger>>({});
   const [rubrics, setRubrics] = useState<Rubrics>(defaultRubrics);
   const [lastRanked, setLastRanked] = useState<LastRanked>(null);
   const [onboarded, setOnboarded] = useState(false);
@@ -100,6 +107,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setOnboarded(!!p.onboarded);
         setPickedStyles(p.pickedStyles ?? []);
         setEmail(p.email ?? null);
+        setBangers(Object.fromEntries(Object.entries(p.bangers ?? {}).filter(([k]) => byId(k))));
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -112,9 +120,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       skipFirstSave.current = false;
       return;
     }
-    const data: Persisted = { v: 1, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email };
+    const data: Persisted = { v: 1, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email, bangers };
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => {});
-  }, [ready, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email]);
+  }, [ready, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email, bangers]);
 
   const toggleSaved = useCallback(
     (id: string) => setWantToGo((w) => (w.includes(id) ? w.filter((x) => x !== id) : [id, ...w])),
@@ -155,6 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setList([]);
         setWantToGo([]);
         setMyScores({});
+        setBangers({});
         setRubrics(defaultRubrics());
         setLastRanked(null);
         setPickedStyles([]);
@@ -165,6 +174,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       wantToGo,
       myScores,
       rubrics,
+      bangers,
+      setBanger: (id, b) =>
+        setBangers((m) => {
+          const next = { ...m };
+          if (b) next[id] = b;
+          else delete next[id];
+          return next;
+        }),
       lastRanked,
       isSaved: (id) => wantToGo.includes(id),
       toggleSaved,
@@ -176,7 +193,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       isRubricEdited: (cuisine) =>
         JSON.stringify(rubrics[cuisine].criteria) !== JSON.stringify(defaultRubric(cuisine).criteria),
     }),
-    [ready, onboarded, pickedStyles, email, list, wantToGo, myScores, rubrics, lastRanked, toggleSaved, saveScores, insertRanked, setCriteria, resetRubric],
+    [ready, onboarded, pickedStyles, email, list, wantToGo, myScores, rubrics, bangers, lastRanked, toggleSaved, saveScores, insertRanked, setCriteria, resetRubric],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
