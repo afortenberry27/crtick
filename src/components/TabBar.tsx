@@ -37,13 +37,13 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
     >
       <View style={{ flexDirection: 'row', gap: grid.gutter }}>
         {state.routes.map((route) => (
-          <View key={route.key} style={{ flex: 1, height: 3, backgroundColor: color.border.subtle }} />
+          <View key={route.key} style={{ flex: 1, height: 4, backgroundColor: color.border.subtle }} />
         ))}
         {w > 0 && (
           <Animated.View
             style={{
               position: 'absolute',
-              height: 3,
+              height: 4,
               width: slot,
               backgroundColor: palette.red,
               transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, slot + grid.gutter] }) }, { scaleX: stretch }],
@@ -58,7 +58,7 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
           return (
             <Pressable
               key={route.key}
-              style={{ flex: 1, paddingTop: 10, paddingBottom: 6 }}
+              style={{ flex: 1, paddingTop: 8, paddingBottom: 6 }}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               onPress={() => {

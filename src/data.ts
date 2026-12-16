@@ -145,21 +145,24 @@ export type Restaurant = {
   friendsRated: number;
   friendsAvg: number;
   milesAway: number;
+  /** Dishes people pick as the Banger here, most picked first. */
+  dishes: string[];
 };
 
 export const RESTAURANTS: Restaurant[] = [
-  { id: 'lilia', name: 'Lilia', cuisine: 'italian', neighborhood: 'Williamsburg', price: '$$$', score: 9.4, ratings: 312, friendsRated: 41, friendsAvg: 9.1, milesAway: 0.2 },
-  { id: 'via-carota', name: 'Via Carota', cuisine: 'italian', neighborhood: 'West Village', price: '$$$', score: 8.7, ratings: 284, friendsRated: 33, friendsAvg: 8.8, milesAway: 2.1 },
-  { id: 'dhamaka', name: 'Dhamaka', cuisine: 'indian', neighborhood: 'Lower East Side', price: '$$$', score: 9.1, ratings: 198, friendsRated: 22, friendsAvg: 9.0, milesAway: 1.6 },
-  { id: 'pho-grand', name: 'Pho Grand', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', score: 8.7, ratings: 156, friendsRated: 19, friendsAvg: 8.7, milesAway: 0.4 },
-  { id: 'los-tacos', name: 'Los Tacos No. 1', cuisine: 'mexican', neighborhood: 'Chelsea', price: '$', score: 8.6, ratings: 402, friendsRated: 28, friendsAvg: 8.5, milesAway: 1.2 },
-  { id: 'russ', name: 'Russ & Daughters', cuisine: 'bakery', cuisineLabel: 'Deli', neighborhood: 'Lower East Side', price: '$$', score: 8.0, ratings: 221, friendsRated: 15, friendsAvg: 8.1, milesAway: 1.5 },
-  { id: 'ivan', name: 'Ivan Ramen', cuisine: 'ramen', neighborhood: 'Lower East Side', price: '$$', score: 8.5, ratings: 177, friendsRated: 12, friendsAvg: 8.4, milesAway: 1.4 },
-  { id: 'nami-nori', name: 'Nami Nori', cuisine: 'sushi', neighborhood: 'West Village', price: '$$', score: 8.5, ratings: 143, friendsRated: 17, friendsAvg: 8.6, milesAway: 2.3 },
-  { id: 'jg-burger', name: 'Smashed', cuisine: 'burgers', neighborhood: 'Lower East Side', price: '$', score: 8.1, ratings: 96, friendsRated: 9, friendsAvg: 7.9, milesAway: 1.7 },
-  { id: 'nom-wah', name: 'Nom Wah Tea Parlor', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', score: 8.2, ratings: 365, friendsRated: 24, friendsAvg: 8.3, milesAway: 0.5 },
-  { id: 'librae', name: 'Librae Bakery', cuisine: 'bakery', neighborhood: 'East Village', price: '$', score: 8.7, ratings: 88, friendsRated: 11, friendsAvg: 8.9, milesAway: 1.1 },
-  { id: 'cafe-china', name: 'Cafe China', cuisine: 'chinese', neighborhood: 'Midtown', price: '$$', score: 7.7, ratings: 120, friendsRated: 6, friendsAvg: 7.6, milesAway: 3.0 },
+  { id: 'lilia', name: 'Lilia', cuisine: 'italian', neighborhood: 'Williamsburg', price: '$$$', score: 9.4, ratings: 312, friendsRated: 41, friendsAvg: 9.1, milesAway: 0.2, dishes: ['Mafaldini', 'Sheep\'s milk agnolotti', 'Cacio e pepe fritelle'] },
+  { id: 'via-carota', name: 'Via Carota', cuisine: 'italian', neighborhood: 'West Village', price: '$$$', score: 8.7, ratings: 284, friendsRated: 33, friendsAvg: 8.8, milesAway: 2.1, dishes: ['Insalata verde', 'Cacio e pepe', 'Svizzerina'] },
+  { id: 'dhamaka', name: 'Dhamaka', cuisine: 'indian', neighborhood: 'Lower East Side', price: '$$$', score: 9.1, ratings: 198, friendsRated: 22, friendsAvg: 9.0, milesAway: 1.6, dishes: ['Goat neck biryani', 'Rabbit kaleji', 'Doodh puri'] },
+  { id: 'pho-grand', name: 'Pho Grand', cuisine: 'vietnamese', neighborhood: 'Chinatown', price: '$', score: 8.7, ratings: 156, friendsRated: 19, friendsAvg: 8.7, milesAway: 0.4, dishes: ['Pho tái', 'Pho đặc biệt', 'Bánh xèo'] },
+  { id: 'los-tacos', name: 'Los Tacos No. 1', cuisine: 'mexican', neighborhood: 'Chelsea', price: '$', score: 8.6, ratings: 402, friendsRated: 28, friendsAvg: 8.5, milesAway: 1.2, dishes: ['Adobada taco', 'Carne asada taco', 'Nopal quesadilla'] },
+  { id: 'russ', name: 'Russ & Daughters', cuisine: 'bakery', cuisineLabel: 'Deli', neighborhood: 'Lower East Side', price: '$$', score: 8.0, ratings: 221, friendsRated: 15, friendsAvg: 8.1, milesAway: 1.5, dishes: ['Classic bagel & lox', 'Super Heebster', 'Chocolate babka'] },
+  { id: 'ivan', name: 'Ivan Ramen', cuisine: 'ramen', neighborhood: 'Lower East Side', price: '$$', score: 8.5, ratings: 177, friendsRated: 12, friendsAvg: 8.4, milesAway: 1.4, dishes: ['Triple pork triple garlic mazemen', 'Shio ramen', 'Pork meatballs'] },
+  { id: 'ippudo', name: 'Ippudo', cuisine: 'ramen', neighborhood: 'East Village', price: '$$', score: 8.3, ratings: 254, friendsRated: 14, friendsAvg: 8.2, milesAway: 1.3, dishes: ['Akamaru modern', 'Shiromaru classic', 'Pork buns'] },
+  { id: 'nami-nori', name: 'Nami Nori', cuisine: 'sushi', neighborhood: 'West Village', price: '$$', score: 8.5, ratings: 143, friendsRated: 17, friendsAvg: 8.6, milesAway: 2.3, dishes: ['Spicy scallop temaki', 'Toro scallion temaki', 'Salmon tartare'] },
+  { id: 'jg-burger', name: 'Smashed', cuisine: 'burgers', neighborhood: 'Lower East Side', price: '$', score: 8.1, ratings: 96, friendsRated: 9, friendsAvg: 7.9, milesAway: 1.7, dishes: ['Double smash', 'Bacon smash', 'Cheese fries'] },
+  { id: 'nom-wah', name: 'Nom Wah Tea Parlor', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', score: 8.2, ratings: 365, friendsRated: 24, friendsAvg: 8.3, milesAway: 0.5, dishes: ['Original egg roll', 'Shrimp har gow', 'Turnip cake'] },
+  { id: 'librae', name: 'Librae Bakery', cuisine: 'bakery', neighborhood: 'East Village', price: '$', score: 8.7, ratings: 88, friendsRated: 11, friendsAvg: 8.9, milesAway: 1.1, dishes: ['Date & halva croissant', 'Za\'atar croissant', 'Cardamom bun'] },
+  { id: 'cafe-china', name: 'Cafe China', cuisine: 'chinese', neighborhood: 'Midtown', price: '$$', score: 7.7, ratings: 120, friendsRated: 6, friendsAvg: 7.6, milesAway: 3.0, dishes: ['Dan dan noodles', 'Tea-smoked duck', 'Chongqing chicken'] },
 ];
 
 export const byId = (id: string) => RESTAURANTS.find((r) => r.id === id);
@@ -230,3 +233,19 @@ export const MY_LIST_SEED: { id: string; score: number }[] = [
 export const WANT_TO_GO_SEED = ['ivan', 'nami-nori', 'librae'];
 
 export const RECS = ['nom-wah', 'ivan', 'librae', 'nami-nori'];
+
+/** "Would you go back?" on your notes. */
+export type GoBack = 'yes' | 'maybe' | 'no';
+
+export const GO_BACK_LABEL: Record<GoBack, string> = { yes: 'Go back', maybe: 'Maybe', no: 'Once was enough' };
+
+/** Your Banger at a place: the one thing you'd tell a friend to get there. */
+export type Banger = { dish: string; why: string; at: number };
+
+export type PlaceNotes = { text: string; goBack: GoBack | null };
+
+/**
+ * The word for a food style in "#1 of 2 ramen" and "ramen vs ramen". Bangers only go head to head within
+ * one food style, so this follows the cuisine, not a place's own label (a deli still ranks with bakeries).
+ */
+export const dishWord = (c: Cuisine) => (CUISINES.find((x) => x.key === c)?.label ?? cuisineLabel(c)).toLowerCase();

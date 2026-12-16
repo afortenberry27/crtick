@@ -4,7 +4,6 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
-  type LayoutChangeEvent,
   Pressable,
   type StyleProp,
   StyleSheet,
@@ -132,7 +131,9 @@ export function Button({
           },
         ]}
       >
-        <Text style={[type.label, { fontSize: 13, color: fg }]}>{title}</Text>
+        <Text style={sticker ? [type.stickerBadge, { fontSize: 16, letterSpacing: 0.32, color: fg }] : [type.label, { fontSize: 13, letterSpacing: 1.04, color: fg }]}>
+          {title}
+        </Text>
         {icon ? (
           <Animated.View style={{ transform: [{ translateX: press.interpolate({ inputRange: [0, 1], outputRange: [0, 6] }) }] }}>
             <Ionicons name={icon} size={22} color={fg} />
@@ -238,28 +239,36 @@ function ScaleCell({ n, value, onPress }: { n: number; value: number | undefined
 
 // ---------- Score bar ----------
 
-/** "Score bar": label + numeral, then a bar that fills from the left on mount. */
+const SEGMENTS = 20;
+
+/**
+ * "Score bar": label + numeral over a track of 20 half-point segments. Segments up to round(score × 2)
+ * are ink (red for the lead criterion) and fill in one after another on mount; the rest are stone.
+ */
 export function ScoreBar({ label, score, highlight, delay = 0 }: { label: string; score: number; highlight?: boolean; delay?: number }) {
-  const [w, setW] = useState(0);
-  const v = useRef(new Animated.Value(prefersReducedMotion() ? 1 : 0)).current;
+  const filled = Math.round(score * 2);
+  const v = useRef(new Animated.Value(prefersReducedMotion() ? SEGMENTS : 0)).current;
   useEffect(() => {
-    if (!w || prefersReducedMotion()) return;
-    Animated.timing(v, { toValue: 1, duration: 700, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [w, v, delay]);
+    if (prefersReducedMotion()) return;
+    Animated.timing(v, { toValue: SEGMENTS, duration: 600, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [v, delay]);
+  const on = highlight ? palette.red : palette.ink;
   return (
-    <View style={{ gap: 6 }} accessibilityLabel={`${label} ${score.toFixed(1)}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+    <View style={{ gap: 8 }} accessibilityLabel={`${label} ${score.toFixed(1)}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Label>{label}</Label>
-        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, color: color.text.primary }]}>{score.toFixed(1)}</Text>
+        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, letterSpacing: -0.44, color: color.text.primary }]}>{score.toFixed(1)}</Text>
       </View>
-      <View style={{ height: 8 }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-        <Animated.View
-          style={{
-            height: 8,
-            backgroundColor: highlight ? palette.red : palette.ink,
-            width: v.interpolate({ inputRange: [0, 1], outputRange: [0, (w * score) / 10] }),
-          }}
-        />
+      <View style={{ flexDirection: 'row', gap: 2, height: 10 }}>
+        {Array.from({ length: SEGMENTS }, (_, i) => (
+          <Animated.View
+            key={i}
+            style={{
+              flex: 1,
+              backgroundColor: i < filled ? v.interpolate({ inputRange: [i, i + 1], outputRange: [color.surface.muted, on], extrapolate: 'clamp' }) : color.surface.muted,
+            }}
+          />
+        ))}
       </View>
     </View>
   );
