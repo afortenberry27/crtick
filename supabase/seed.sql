@@ -1,0 +1,3 @@
+-- The starter restaurant catalog (Chicago) now lives in
+-- migrations/20261215000000_chicago_starter_restaurants.sql, so every database gets it.
+-- Nothing else is seeded: new accounts start blank.

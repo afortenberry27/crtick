@@ -23,7 +23,8 @@
         {
           "backgroundColor": "#E2231A"
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }
