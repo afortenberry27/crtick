@@ -3,19 +3,21 @@ import { Image, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page } from '../../src/components/controls';
 import { CountUp, FadeInUp, Float, haptic, SlapIn } from '../../src/motion';
+import { RESTAURANTS } from '../../src/data';
 import { useStore } from '../../src/store';
 import { color, grid, palette, type } from '../../src/theme';
 
-/** O5 · You're in. Counts what you set up, then opens your list. */
+/** You're in. Counts what you set up, then opens Bangers near you. No Banger needed to get here. */
 export default function Done() {
-  const { pickedStyles, list, finishOnboarding } = useStore();
+  const { pickedStyles, bangers, finishOnboarding } = useStore();
+  const picks = Object.keys(bangers).length;
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const big = Math.min(132, width * 0.3);
   const rows = [
     { n: pickedStyles.length, label: pickedStyles.length === 1 ? 'food style' : 'food styles' },
-    { n: pickedStyles.length, label: pickedStyles.length === 1 ? 'rubric ready' : 'rubrics ready' },
-    { n: list.length, label: list.length === 1 ? 'place rated' : 'places rated' },
+    { n: picks, label: `${picks === 1 ? 'Banger' : 'Bangers'} so far. Add yours from You.` },
+    { n: RESTAURANTS.length, label: 'Chicago spots to try' },
   ];
 
   return (
@@ -36,22 +38,22 @@ export default function Done() {
           {rows.map((r, i) => (
             <FadeInUp key={r.label} delay={700 + i * 110} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 20 }}>
               <CountUp value={r.n} decimals={0} delay={800 + i * 110} style={[type.numeral, { color: palette.ink, width: 40 }]} />
-              <Text style={[type.heading, { color: palette.ink }]}>{r.label}</Text>
+              <Text style={[type.heading, { color: palette.ink, flex: 1 }]}>{r.label}</Text>
             </FadeInUp>
           ))}
         </View>
       </View>
       <FadeInUp delay={1100} style={{ paddingHorizontal: grid.margin, paddingBottom: insets.bottom + 20, gap: 14 }}>
         <Button
-          title={list.length ? 'Open my list' : 'Rate a place'}
+          title="Open Bangers near you"
           variant="sticker"
           onPress={() => {
             haptic.win();
             finishOnboarding();
-            router.replace(list.length ? '/lists' : '/rate');
+            router.replace('/home');
           }}
         />
-        <Label color={color.text.primary}>Your rankings start now</Label>
+        <Label color={color.text.primary}>The best thing to order, everywhere</Label>
       </FadeInUp>
     </Page>
   );

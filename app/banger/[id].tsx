@@ -4,8 +4,10 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, TopBar } from '../../src/components/controls';
 import { StepBar } from '../../src/components/StepBar';
-import { rivalsOf } from '../../src/bangerRank';
-import { byId } from '../../src/data';
+import { byId, DISH_PHOTOS } from '../../src/data';
+import { DishImage } from '../../src/components/stickers';
+import { pickDishPhoto } from '../../src/photo';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { FadeInUp, haptic, SlapIn } from '../../src/motion';
 import { useStore } from '../../src/store';
 import { color, font, grid, hardShadow, palette, type } from '../../src/theme';
@@ -17,6 +19,7 @@ import { color, font, grid, hardShadow, palette, type } from '../../src/theme';
 export default function PickBanger() {
   const { id, score, onboarding, from } = useLocalSearchParams<{ id: string; score?: string; onboarding?: string; from?: string }>();
   const inRateFlow = from === 'rate';
+  const fromAdd = from === 'add';
   const r = byId(id);
   const { bangers, setBanger } = useStore();
   const insets = useSafeAreaInsets();
@@ -25,6 +28,7 @@ export default function PickBanger() {
   const [extra, setExtra] = useState<string[]>(() => (current && !menu.includes(current.dish) ? [current.dish] : []));
   const [pick, setPick] = useState<string | null>(current?.dish ?? null);
   const [why, setWhy] = useState(current?.why ?? '');
+  const [photo, setPhoto] = useState<string | undefined>(current?.photo);
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
 
@@ -37,6 +41,13 @@ export default function PickBanger() {
   const next = () => {
     if (inRateFlow) router.replace(compareHref() as never);
     else router.back();
+  };
+  const addPhoto = async () => {
+    const uri = await pickDishPhoto();
+    if (uri) {
+      haptic.win();
+      setPhoto(uri);
+    }
   };
 
   const addDish = () => {
@@ -53,7 +64,7 @@ export default function PickBanger() {
 
   return (
     <Page>
-      <TopBar back={r.name} right={<Label>{inRateFlow ? 'Step 2 of 3' : 'The Banger'}</Label>} />
+      <TopBar back={fromAdd ? 'Places' : r.name} right={<Label>{inRateFlow ? 'Step 2 of 3' : fromAdd ? 'Add a Banger · 2 of 2' : 'The Banger'}</Label>} />
       {inRateFlow && <StepBar step={2} of={3} />}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: grid.margin, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
@@ -92,6 +103,7 @@ export default function PickBanger() {
                       {on && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: palette.ink }} />}
                     </View>
                     <Text style={[type.heading, { flex: 1, color: color.text.primary }]}>{d}</Text>
+                    {DISH_PHOTOS[d] && <DishImage cuisine={r.cuisine} dish={d} size={40} tilt={4} />}
                     {on && (
                       <SlapIn trigger={d} rotate={-6}>
                         <View style={{ backgroundColor: palette.red, borderWidth: 2, borderColor: palette.ink, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 }}>
@@ -134,11 +146,46 @@ export default function PickBanger() {
               onChangeText={setWhy}
               multiline
               maxLength={240}
-              placeholder="Broth is deep and clean. Ask for extra basil."
+              placeholder="What makes it the one to get?"
               placeholderTextColor={palette.grey}
               accessibilityLabel="Why it's the Banger"
               style={{ fontFamily: font.medium, fontSize: 15, color: color.text.primary, minHeight: 84, padding: 12, borderWidth: 2, borderColor: palette.ink, backgroundColor: color.surface.card, textAlignVertical: 'top' }}
             />
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Label>Photo · optional</Label>
+            {photo ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                <SlapIn trigger={photo} rotate={-4}>
+                  <DishImage cuisine={r.cuisine} photo={photo} size={96} tilt={0} />
+                </SlapIn>
+                <View style={{ gap: 6 }}>
+                  <Text style={[type.heading, { fontSize: 17, color: color.text.primary }]}>Looks good.</Text>
+                  <Pressable onPress={addPhoto} accessibilityRole="button" hitSlop={8}>
+                    <Label color={color.text.accent}>Change photo</Label>
+                  </Pressable>
+                  <Pressable onPress={() => setPhoto(undefined)} accessibilityRole="button" hitSlop={8}>
+                    <Label color={color.text.muted}>Remove</Label>
+                  </Pressable>
+                </View>
+              </View>
+            ) : (
+              <Pressable
+                onPress={addPhoto}
+                accessibilityRole="button"
+                accessibilityLabel="Add a photo of it"
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.ink, backgroundColor: color.surface.card, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+              >
+                <View style={[{ width: 44, height: 44, borderRadius: 12, borderWidth: 2, borderColor: palette.ink, backgroundColor: palette.mustard, alignItems: 'center', justifyContent: 'center' }, hardShadow(3)]}>
+                  <Ionicons name="camera" size={22} color={palette.ink} />
+                </View>
+                <View>
+                  <Text style={[type.heading, { fontSize: 16, color: color.text.primary }]}>Add a photo of it</Text>
+                  <Text style={[type.bodySmall, { color: color.text.muted }]}>Show everyone what to order</Text>
+                </View>
+              </Pressable>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -151,12 +198,9 @@ export default function PickBanger() {
           onPress={() => {
             if (!pick) return;
             haptic.win();
-            const b = { ...(current ?? {}), dish: pick, why: why.trim() || undefined, at: current?.at ?? Date.now() };
+            const b = { ...(current ?? {}), dish: pick, why: why.trim() || undefined, photo, at: current?.at ?? Date.now() };
             setBanger(r.id, b);
-            // Same dish at another spot of this food style? Settle which Banger wins first.
-            if (rivalsOf(r.id, { ...bangers, [r.id]: b }).length) {
-              router.replace({ pathname: '/showdown/[id]', params: { id: r.id, ...(inRateFlow ? { next: compareHref() } : {}) } });
-            } else next();
+            router.replace({ pathname: '/picked/[id]', params: { id: r.id, ...(from ? { from } : {}), ...(inRateFlow ? { next: compareHref() } : {}) } });
           }}
         />
         <Pressable onPress={next} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>

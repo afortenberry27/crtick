@@ -183,6 +183,10 @@ export type Restaurant = {
   cuisineLabel?: string;
   /** Starter menu suggestions for picking a Banger. You can always add your own dish. */
   dishes: string[];
+  /** Sample crowd picks per dish, same order as `dishes`. Made up until the backend has social. */
+  votes: number[];
+  /** Why the crowd's Banger is the one to get. */
+  blurb: string;
   neighborhood: string;
   price: '$' | '$$' | '$$$' | '$$$$';
   milesAway: number;
@@ -190,24 +194,24 @@ export type Restaurant = {
 
 // Chicago starter places. Same slugs as the backend seed (supabase/migrations/20261215000000_chicago_starter_restaurants.sql).
 export const RESTAURANTS: Restaurant[] = [
-  { id: 'monteverde', name: 'Monteverde', cuisine: 'italian', neighborhood: 'West Loop', price: '$$$', milesAway: 1.2, dishes: ['Cacio whey pepe', 'Wagyu meatballs', 'Ragù alla Napoletana', 'Burrata'] },
-  { id: 'osteria-langhe', name: 'Osteria Langhe', cuisine: 'italian', neighborhood: 'Logan Square', price: '$$$', milesAway: 4.1, dishes: ['Plin', 'Tajarin', 'Vitello tonnato', 'Hazelnut cake'] },
-  { id: 'pho-777', name: 'Pho 777', cuisine: 'vietnamese', neighborhood: 'Uptown', price: '$', milesAway: 6.8, dishes: ['Pho tái', 'Pho đặc biệt', 'Bún bò Huế', 'Spring rolls'] },
-  { id: 'carnitas-uruapan', name: 'Carnitas Uruapan', cuisine: 'mexican', neighborhood: 'Pilsen', price: '$', milesAway: 3.2, dishes: ['Carnitas by the pound', 'Chicharrón', 'Carnitas taco'] },
-  { id: 'taqueria-chingon', name: 'Taqueria Chingón', cuisine: 'mexican', neighborhood: 'Bucktown', price: '$', milesAway: 3.5, dishes: ['Al pastor taco', 'Carne asada taco', 'Elote'] },
-  { id: 'frontera-grill', name: 'Frontera Grill', cuisine: 'mexican', neighborhood: 'River North', price: '$$$', milesAway: 0.6, dishes: ['Mole poblano', 'Carne asada a la Oaxaqueña', 'Guacamole'] },
-  { id: 'loaf-lounge', name: 'Loaf Lounge', cuisine: 'bakery', neighborhood: 'Avondale', price: '$', milesAway: 5.4, dishes: ['Morning bun', 'Sourdough loaf', 'Chocolate croissant'] },
-  { id: 'hendrickx', name: 'Hendrickx Belgian Bread Crafter', cuisine: 'bakery', neighborhood: 'Streeterville', price: '$', milesAway: 0.9, dishes: ['Croissant', 'Liège waffle', 'Sourdough boule'] },
-  { id: 'ramen-san', name: 'Ramen-san', cuisine: 'ramen', neighborhood: 'River North', price: '$$', milesAway: 0.5, dishes: ['Tonkotsu ramen', 'Spicy miso ramen', 'Fried chicken buns'] },
-  { id: 'strings-ramen', name: 'Strings Ramen', cuisine: 'ramen', neighborhood: 'Chinatown', price: '$$', milesAway: 2.4, dishes: ['Hell ramen', 'Tonkotsu ramen', 'Gyoza'] },
-  { id: 'au-cheval', name: 'Au Cheval', cuisine: 'burgers', neighborhood: 'West Loop', price: '$$', milesAway: 1.4, dishes: ['Double cheeseburger', 'Fried bologna sandwich', 'Hash browns'] },
-  { id: 'small-cheval', name: 'Small Cheval', cuisine: 'burgers', neighborhood: 'Wicker Park', price: '$', milesAway: 2.9, dishes: ['Cheeseburger', 'Fries', 'Milkshake'] },
-  { id: 'kyoten', name: 'Kyōten', cuisine: 'sushi', neighborhood: 'Logan Square', price: '$$$$', milesAway: 4.3, dishes: ['Omakase', 'Uni nigiri', 'Otoro nigiri'] },
-  { id: 'sushi-san', name: 'Sushi-san', cuisine: 'sushi', neighborhood: 'River North', price: '$$$', milesAway: 0.4, dishes: ['Hand rolls', 'Spicy tuna roll', 'Salmon nigiri'] },
-  { id: 'superkhana', name: 'Superkhana International', cuisine: 'indian', neighborhood: 'Logan Square', price: '$$', milesAway: 4.0, dishes: ['Butter chicken calzone', 'Gobi Manchurian', 'Chili cheese toast'] },
-  { id: 'ghareeb-nawaz', name: 'Ghareeb Nawaz', cuisine: 'indian', cuisineLabel: 'Indian & Pakistani', neighborhood: 'West Ridge', price: '$', milesAway: 9.1, dishes: ['Chicken biryani', 'Chili chicken paratha', 'Mango lassi'] },
-  { id: 'qing-xiang-yuan', name: 'Qing Xiang Yuan Dumplings', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', milesAway: 2.3, dishes: ['Lamb & coriander dumplings', 'Pork & chive dumplings', 'Pan-fried buns'] },
-  { id: 'minghin', name: 'MingHin Cuisine', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$$', milesAway: 2.2, dishes: ['Har gow', 'Egg tarts', 'Salt & pepper shrimp'] },
+  { id: 'monteverde', name: 'Monteverde', cuisine: 'italian', neighborhood: 'West Loop', price: '$$$', milesAway: 1.2, dishes: ['Cacio whey pepe', 'Wagyu meatballs', 'Ragù alla Napoletana', 'Burrata'], votes: [16, 5, 3, 1], blurb: 'Whey instead of water, so it’s extra creamy. Order two.' },
+  { id: 'osteria-langhe', name: 'Osteria Langhe', cuisine: 'italian', neighborhood: 'Logan Square', price: '$$$', milesAway: 4.1, dishes: ['Plin', 'Tajarin', 'Vitello tonnato', 'Hazelnut cake'], votes: [14, 6, 2, 1], blurb: 'Tiny pinched ravioli in butter and sage.' },
+  { id: 'pho-777', name: 'Pho 777', cuisine: 'vietnamese', neighborhood: 'Uptown', price: '$', milesAway: 6.8, dishes: ['Pho tái', 'Pho đặc biệt', 'Bún bò Huế', 'Spring rolls'], votes: [19, 9, 3, 1], blurb: 'Rare beef, deep clean broth. Ask for extra basil.' },
+  { id: 'carnitas-uruapan', name: 'Carnitas Uruapan', cuisine: 'mexican', neighborhood: 'Pilsen', price: '$', milesAway: 3.2, dishes: ['Carnitas by the pound', 'Chicharrón', 'Carnitas taco'], votes: [12, 4, 7], blurb: 'Get a pound, tortillas and salsa. Eat it right there.' },
+  { id: 'taqueria-chingon', name: 'Taqueria Chingón', cuisine: 'mexican', neighborhood: 'Bucktown', price: '$', milesAway: 3.5, dishes: ['Al pastor taco', 'Carne asada taco', 'Elote'], votes: [15, 6, 3], blurb: 'Off the trompo with pineapple on top.' },
+  { id: 'frontera-grill', name: 'Frontera Grill', cuisine: 'mexican', neighborhood: 'River North', price: '$$$', milesAway: 0.6, dishes: ['Mole poblano', 'Carne asada a la Oaxaqueña', 'Guacamole'], votes: [11, 5, 4], blurb: 'Dark, smoky, a little sweet. The reason to go.' },
+  { id: 'loaf-lounge', name: 'Loaf Lounge', cuisine: 'bakery', neighborhood: 'Avondale', price: '$', milesAway: 5.4, dishes: ['Morning bun', 'Sourdough loaf', 'Chocolate croissant'], votes: [18, 4, 3], blurb: 'Sticky, cardamom-y, gone by 10.' },
+  { id: 'hendrickx', name: 'Hendrickx Belgian Bread Crafter', cuisine: 'bakery', neighborhood: 'Streeterville', price: '$', milesAway: 0.9, dishes: ['Croissant', 'Liège waffle', 'Sourdough boule'], votes: [13, 5, 2], blurb: 'Shatters everywhere. Worth it.' },
+  { id: 'ramen-san', name: 'Ramen-san', cuisine: 'ramen', neighborhood: 'River North', price: '$$', milesAway: 0.5, dishes: ['Tonkotsu ramen', 'Spicy miso ramen', 'Fried chicken buns'], votes: [12, 8, 2], blurb: 'Creamy pork broth, soft egg, late-night classic.' },
+  { id: 'strings-ramen', name: 'Strings Ramen', cuisine: 'ramen', neighborhood: 'Chinatown', price: '$$', milesAway: 2.4, dishes: ['Hell ramen', 'Tonkotsu ramen', 'Gyoza'], votes: [14, 9, 3], blurb: 'Pick your heat level. Level 3 is plenty.' },
+  { id: 'au-cheval', name: 'Au Cheval', cuisine: 'burgers', neighborhood: 'West Loop', price: '$$', milesAway: 1.4, dishes: ['Double cheeseburger', 'Fried bologna sandwich', 'Hash browns'], votes: [17, 3, 6], blurb: 'Add the egg and bacon. Expect a wait.' },
+  { id: 'small-cheval', name: 'Small Cheval', cuisine: 'burgers', neighborhood: 'Wicker Park', price: '$', milesAway: 2.9, dishes: ['Cheeseburger', 'Fries', 'Milkshake'], votes: [10, 6, 2], blurb: 'Same patty, no wait, a patio.' },
+  { id: 'kyoten', name: 'Kyōten', cuisine: 'sushi', neighborhood: 'Logan Square', price: '$$$$', milesAway: 4.3, dishes: ['Omakase', 'Uni nigiri', 'Otoro nigiri'], votes: [11, 6, 4], blurb: 'Book weeks ahead. Every piece is a moment.' },
+  { id: 'sushi-san', name: 'Sushi-san', cuisine: 'sushi', neighborhood: 'River North', price: '$$$', milesAway: 0.4, dishes: ['Hand rolls', 'Spicy tuna roll', 'Salmon nigiri'], votes: [13, 7, 3], blurb: 'Crisp nori, warm rice, eaten in two bites.' },
+  { id: 'superkhana', name: 'Superkhana International', cuisine: 'indian', neighborhood: 'Logan Square', price: '$$', milesAway: 4.0, dishes: ['Butter chicken calzone', 'Gobi Manchurian', 'Chili cheese toast'], votes: [15, 6, 2], blurb: 'Sounds silly, tastes perfect.' },
+  { id: 'ghareeb-nawaz', name: 'Ghareeb Nawaz', cuisine: 'indian', cuisineLabel: 'Indian & Pakistani', neighborhood: 'West Ridge', price: '$', milesAway: 9.1, dishes: ['Chicken biryani', 'Chili chicken paratha', 'Mango lassi'], votes: [16, 5, 3], blurb: 'Huge plate, tiny price.' },
+  { id: 'qing-xiang-yuan', name: 'Qing Xiang Yuan Dumplings', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$', milesAway: 2.3, dishes: ['Lamb & coriander dumplings', 'Pork & chive dumplings', 'Pan-fried buns'], votes: [14, 8, 5], blurb: 'Juicy, herby, order a double.' },
+  { id: 'minghin', name: 'MingHin Cuisine', cuisine: 'chinese', neighborhood: 'Chinatown', price: '$$', milesAway: 2.2, dishes: ['Har gow', 'Egg tarts', 'Salt & pepper shrimp'], votes: [12, 9, 4], blurb: 'Translucent wrappers, snappy shrimp.' },
 ];
 
 export const byId = (id: string) => RESTAURANTS.find((r) => r.id === id);
@@ -266,3 +270,34 @@ export function dishKind(dish: string): string {
   for (const [re, kind] of DISH_KINDS) if (re.test(d)) return kind;
   return d.toLowerCase();
 }
+
+/** Sample dish photos (AI-generated stand-ins). Dishes without one keep the food sticker. */
+export const DISH_PHOTOS: Record<string, number> = {
+  'Cacio whey pepe': require('../assets/photos/cacio-e-pepe.jpg'),
+  'Pho tái': require('../assets/photos/pho.jpg'),
+  'Pho đặc biệt': require('../assets/photos/pho-dac-biet.jpg'),
+  'Al pastor taco': require('../assets/photos/al-pastor-tacos.jpg'),
+  'Tonkotsu ramen': require('../assets/photos/tonkotsu-ramen.jpg'),
+  'Hell ramen': require('../assets/photos/hell-ramen.jpg'),
+  Croissant: require('../assets/photos/croissant.jpg'),
+  'Double cheeseburger': require('../assets/photos/double-cheeseburger.jpg'),
+  'Otoro nigiri': require('../assets/photos/nigiri.jpg'),
+  'Uni nigiri': require('../assets/photos/nigiri.jpg'),
+  'Morning bun': require('../assets/photos/cardamom-bun.jpg'),
+  Plin: require('../assets/photos/mafaldini.jpg'),
+};
+
+export type DishVote = { dish: string; votes: number; pct: number };
+
+/** Dishes at a place with their share of picks, most picked first. Your own pick counts as one more vote. */
+export function dishVotes(r: Restaurant, yours?: string): DishVote[] {
+  const rows = r.dishes.map((dish, i) => ({ dish, votes: (r.votes[i] ?? 1) + (dish === yours ? 1 : 0) }));
+  if (yours && !r.dishes.includes(yours)) rows.push({ dish: yours, votes: 1 });
+  const total = rows.reduce((s, x) => s + x.votes, 0) || 1;
+  return rows.map((x) => ({ ...x, pct: Math.round((x.votes / total) * 100) })).sort((a, b) => b.votes - a.votes);
+}
+
+/** The crowd's Banger: the most picked dish. */
+export const crowdBanger = (r: Restaurant, yours?: string) => dishVotes(r, yours)[0];
+
+export const totalVotes = (r: Restaurant, yours?: string) => dishVotes(r, yours).reduce((s, x) => s + x.votes, 0);

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, TopBar } from '../../src/components/controls';
-import { FoodSticker } from '../../src/components/stickers';
+import { DishImage } from '../../src/components/stickers';
 import { byId, cuisineLabel } from '../../src/data';
 import { haptic } from '../../src/motion';
 import { type Banger, useStore } from '../../src/store';
@@ -28,7 +28,7 @@ export default function Notes() {
   if (!r || !b) {
     return (
       <Page>
-        <TopBar back="My Bangers" />
+        <TopBar back="Back" />
         <Text style={[type.heading, { padding: grid.margin }]}>No Banger here yet.</Text>
       </Page>
     );
@@ -38,7 +38,7 @@ export default function Notes() {
 
   return (
     <Page>
-      <TopBar back="My Bangers" right={<Label>Your notes</Label>} />
+      <TopBar back="Back" right={<Label>Your notes</Label>} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: grid.margin, paddingBottom: 24, gap: 14 }} keyboardShouldPersistTaps="handled">
           <View style={{ gap: 4 }}>
@@ -49,7 +49,7 @@ export default function Notes() {
           </View>
 
           <View style={[{ flexDirection: 'row', gap: 12, alignItems: 'center', borderWidth: 2, borderColor: palette.ink, backgroundColor: palette.mustard, padding: 12 }, hardShadow(4)]}>
-            <FoodSticker cuisine={r.cuisine} size={52} />
+            <DishImage cuisine={r.cuisine} dish={b.dish} photo={b.photo} size={56} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontFamily: font.script, fontSize: 18, lineHeight: 24, color: palette.red }}>Your Banger</Text>
               <Text style={[type.heading, { color: color.text.primary }]}>{b.dish}</Text>

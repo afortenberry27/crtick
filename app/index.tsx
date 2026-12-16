@@ -70,7 +70,7 @@ export default function Welcome() {
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={styles.header}>
-        <Label>Secret Menu — restaurant ratings</Label>
+        <Label>Secret Menu — the best thing to order</Label>
         <Label>No. 002</Label>
       </View>
 
@@ -107,9 +107,9 @@ export default function Welcome() {
 
       <FadeInUp delay={500} style={{ paddingHorizontal: grid.margin, gap: 12, maxWidth: Math.max(250, width * 0.62), zIndex: 2 }}>
         <Rule weight={4} />
-        <Text style={[type.heading, { fontSize: 20, color: palette.ink }]}>Rate what you eat.{'\n'}Rank where you go.</Text>
+        <Text style={[type.heading, { fontSize: 20, color: palette.ink }]}>Every spot has a Banger.{'\n'}Know it before you order.</Text>
         <Text style={[type.bodySmall, { color: palette.ink }]}>
-          Score every dish on what matters for that food. Compare places head to head. Keep lists your friends actually trust.
+          The one thing to get at each place, picked by people who ate there. Pick yours, then see how it stacks up against the same dish across town.
         </Text>
       </FadeInUp>
 

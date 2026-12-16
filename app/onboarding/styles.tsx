@@ -37,13 +37,13 @@ export default function PickStyles() {
 
   return (
     <Page>
-      <TopBar back="Back" right={<Label>Step 2 of 4</Label>} />
-      <StepBar step={2} of={4} />
+      <TopBar back="Back" right={<Label>Step 2 of 3</Label>} />
+      <StepBar step={2} of={3} />
       <ScrollView contentContainerStyle={{ padding: grid.margin, paddingBottom: insets.bottom + 24, gap: 14 }}>
         <FadeInUp>
           <Text style={[type.displayM, { color: color.text.primary, marginTop: 8 }]}>What do you{'\n'}eat most?</Text>
         </FadeInUp>
-        <Text style={[type.body, { color: color.text.muted }]}>Pick at least {MIN_PICKED_STYLES}. Each one gets its own rubric.</Text>
+        <Text style={[type.body, { color: color.text.muted }]}>Pick at least {MIN_PICKED_STYLES}. We’ll show their Bangers first.</Text>
 
         <View style={styles.grid}>
           {ORDER.map((c, i) => (
@@ -66,7 +66,7 @@ export default function PickStyles() {
           style={{ marginTop: 8 }}
           onPress={() => {
             setPickedStyles(picked);
-            router.push('/onboarding/rubric');
+            router.push('/onboarding/how');
           }}
         />
       </ScrollView>

@@ -48,8 +48,8 @@ export default function SignUp() {
 
   return (
     <Page>
-      <TopBar back="Back" onBack={() => (sent ? setSent(false) : router.canGoBack() ? router.back() : router.replace('/'))} right={<Label>Step 1 of 4</Label>} />
-      <StepBar step={1} of={4} />
+      <TopBar back="Back" onBack={() => (sent ? setSent(false) : router.canGoBack() ? router.back() : router.replace('/'))} right={<Label>Step 1 of 3</Label>} />
+      <StepBar step={1} of={3} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: grid.margin, paddingBottom: insets.bottom + 24, gap: 16 }} keyboardShouldPersistTaps="handled">
           <FadeInUp style={{ marginTop: 8 }}>

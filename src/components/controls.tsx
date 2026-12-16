@@ -239,7 +239,7 @@ function ScaleCell({ n, value, onPress }: { n: number; value: number | undefined
 // ---------- Score bar ----------
 
 /** "Score bar": label + numeral, then a bar that fills from the left on mount. */
-export function ScoreBar({ label, score, highlight, delay = 0 }: { label: string; score: number; highlight?: boolean; delay?: number }) {
+export function ScoreBar({ label, score, highlight, delay = 0, display }: { label: string; score: number; highlight?: boolean; delay?: number; /** Shown instead of the score, e.g. "24%". */ display?: string }) {
   const filled = Math.max(0, Math.min(20, Math.round(score * 2)));
   const reduce = prefersReducedMotion();
   const vals = useRef(Array.from({ length: 20 }, () => new Animated.Value(reduce ? 1 : 0))).current;
@@ -256,10 +256,10 @@ export function ScoreBar({ label, score, highlight, delay = 0 }: { label: string
   }, [filled]);
   const fill = highlight ? palette.red : palette.ink;
   return (
-    <View style={{ gap: 6 }} accessibilityLabel={`${label} ${score.toFixed(1)} out of 10`}>
+    <View style={{ gap: 6 }} accessibilityLabel={display ? `${label} ${display}` : `${label} ${score.toFixed(1)} out of 10`}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <Label>{label}</Label>
-        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, color: highlight ? color.text.accent : color.text.primary }]}>{score.toFixed(1)}</Text>
+        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, color: highlight ? color.text.accent : color.text.primary }]}>{display ?? score.toFixed(1)}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 2, height: 10 }}>
         {vals.map((v, i) => (

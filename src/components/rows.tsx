@@ -71,10 +71,13 @@ export function CuisineTile({
   places,
   tile,
   onPress,
+  countLabel,
 }: {
   cuisine: Cuisine;
   label: string;
   places: number;
+  /** Replaces "N places", e.g. "2 spots · yours". */
+  countLabel?: string;
   tile: keyof typeof TILE_BG;
   onPress: () => void;
 }) {
@@ -94,7 +97,7 @@ export function CuisineTile({
       {({ pressed }) => (
         <View style={[styles.tile, { backgroundColor: c.bg, transform: [{ translateY: pressed ? 2 : 0 }] }]}>
           <Label color={c.sub} style={{ fontSize: 10 }}>
-            {places} places
+            {countLabel ?? `${places} places`}
           </Label>
           <Animated.View
             style={{

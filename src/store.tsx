@@ -25,6 +25,8 @@ export type Banger = {
   /** Your own notes on the place: who you went with, what else you had, what to try next time. */
   notes?: string;
   again?: 'yes' | 'maybe' | 'no';
+  /** Your photo of the dish (a local or data URI). */
+  photo?: string;
 };
 
 type Persisted = {

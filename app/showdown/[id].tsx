@@ -3,8 +3,8 @@ import { useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, TopBar } from '../../src/components/controls';
-import { FoodSticker } from '../../src/components/stickers';
-import { bangerKey, rivalsOf } from '../../src/bangerRank';
+import { DishImage } from '../../src/components/stickers';
+import { bangerKey, bangerOf, rivalsOf } from '../../src/bangerRank';
 import { byId, dishKind } from '../../src/data';
 import { FadeInUp, haptic, native, prefersReducedMotion } from '../../src/motion';
 import { useStore } from '../../src/store';
@@ -92,7 +92,7 @@ export default function Showdown() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, borderBottomWidth: 1.5, borderBottomColor: palette.ink }}>
                   <Text style={[type.numeral, { color: i === 0 ? color.text.accent : color.text.primary, width: 44 }]}>{String(i + 1).padStart(2, '0')}</Text>
                   <View style={{ flex: 1 }}>
-                    <Text style={[type.heading, { color: color.text.primary }]}>{bangers[pid].dish}</Text>
+                    <Text style={[type.heading, { color: color.text.primary }]}>{bangerOf(pid, bangers)}</Text>
                     <Label color={color.text.muted}>
                       {p.name}
                       {pid === r.id ? ' · just ranked' : ''}
@@ -109,7 +109,7 @@ export default function Showdown() {
   }
 
   const them = byId(field[mid])!;
-  const theirs = bangers[them.id];
+  const theirs = bangerOf(them.id, bangers);
 
   const answer = (choice: 'new' | 'old' | 'same') => {
     if (busy) return;
@@ -148,11 +148,13 @@ export default function Showdown() {
             },
           ]}
         >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Label>{place.name}</Label>
-            <FoodSticker cuisine={place.cuisine} size={64} />
+          <View style={{ position: 'absolute', right: 12, top: 12 }}>
+            <DishImage cuisine={place.cuisine} dish={dish} photo={bangers[place.id]?.dish === dish ? bangers[place.id].photo : undefined} size={80} tilt={side === -1 ? 4 : -4} />
           </View>
-          <Text style={[type.displayM, { fontSize: 34, lineHeight: 34, color: color.text.primary }]} numberOfLines={2}>
+          <Text style={[type.displayM, { fontSize: place.name.length > 16 ? 26 : 34, lineHeight: place.name.length > 16 ? 27 : 34, color: color.text.primary, maxWidth: '68%' }]} numberOfLines={3}>
+            {place.name}
+          </Text>
+          <Text style={[type.heading, { fontSize: 17, lineHeight: 20, color: color.text.primary }]} numberOfLines={1}>
             {dish}
           </Text>
         </Animated.View>
@@ -171,14 +173,14 @@ export default function Showdown() {
           <View style={{ position: 'absolute', alignSelf: 'center', top: 170 - 22, zIndex: 2, width: 52, height: 52, borderRadius: 26, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center' }} pointerEvents="none">
             <Text style={{ fontFamily: font.script, fontSize: 20, lineHeight: 26, color: palette.cream }}>or</Text>
           </View>
-          {card(1, them, theirs.dish, palette.pink)}
+          {card(1, them, theirs, palette.pink)}
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Pressable onPress={() => answer('same')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
             <Label>About the same</Label>
           </Pressable>
           <Pressable onPress={leave} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Label>Skip</Label>
+            <Label>Haven’t had it</Label>
           </Pressable>
         </View>
       </ScrollView>

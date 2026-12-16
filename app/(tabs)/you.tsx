@@ -1,78 +1,111 @@
-import { useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
-import { Label, Page, PressScale, Rule } from '../../src/components/controls';
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { BangerPill, Chip } from '../../src/components/bangerRow';
+import { Button, Label, Page, Rule } from '../../src/components/controls';
 import { RowRule } from '../../src/components/rows';
-import { FoodSticker } from '../../src/components/stickers';
-import { RUBRIC_NAMES, RUBRIC_ORDER } from '../../src/data';
+import { DishImage, FoodSticker } from '../../src/components/stickers';
+import { byId, styleOf } from '../../src/data';
 import { CountUp, FadeInUp, haptic } from '../../src/motion';
 import { useStore } from '../../src/store';
-import { color, grid, motion, palette, type } from '../../src/theme';
+import { color, font, grid, hardShadow, motion, palette, type } from '../../src/theme';
 
+/** You: your profile, "+ Add a Banger", your Bangers (tap one for your notes) and your food styles. */
 export default function You() {
-  const { list, wantToGo, isRubricEdited, resetAll, email } = useStore();
+  const { bangers, pickedStyles, email, resetAll } = useStore();
   const [confirmReset, setConfirmReset] = useState(false);
-  const edited = RUBRIC_ORDER.filter(isRubricEdited);
-  const avg = list.length ? list.reduce((s, e) => s + e.score, 0) / list.length : 0;
+  const mine = Object.entries(bangers)
+    .map(([id, b]) => ({ r: byId(id), b }))
+    .filter((x): x is { r: NonNullable<typeof x.r>; b: typeof x.b } => x.r != null)
+    .sort((a, b) => b.b.at - a.b.at);
+  const raw = (email?.split('@')[0] || 'you').replace(/[._]/g, ' ');
+  const name = raw[0].toUpperCase() + raw.slice(1);
+  const withNotes = mine.filter((x) => x.b.notes).length;
 
   return (
     <Page>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <View style={{ paddingHorizontal: grid.margin, paddingTop: 14, gap: 4 }}>
-          <Label color={color.text.muted}>You</Label>
-          <Text style={[type.displayL, { color: color.text.primary }]}>Your taste</Text>
-          <Rule weight={3} style={{ marginTop: 4 }} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <View style={{ paddingHorizontal: grid.margin, paddingTop: 14, gap: 12 }}>
+          <Label color={color.text.muted}>Secret Menu</Label>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={[{ width: 64, height: 64, borderRadius: 32, backgroundColor: palette.mustard, borderWidth: 2, borderColor: palette.ink, alignItems: 'center', justifyContent: 'center' }, hardShadow(3)]}>
+              <Text style={[type.numeral, { fontSize: 30, color: palette.ink }]}>{name[0]}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[type.displayM, { fontSize: 38, lineHeight: 38, color: color.text.primary }]} numberOfLines={1}>
+                {name}
+              </Text>
+              <Label color={color.text.muted}>Chicago{email ? ` · ${email}` : ''}</Label>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: grid.gutter }}>
+            {[
+              [mine.length, mine.length === 1 ? 'Banger' : 'Bangers', palette.red, palette.cream],
+              [pickedStyles.length, 'food styles', palette.ink, palette.cream],
+              [withNotes, 'with notes', palette.mustard, palette.ink],
+            ].map(([n, l, bg, fg], i) => (
+              <View key={String(l)} style={{ flex: 1, backgroundColor: String(bg), padding: 10, height: 84, justifyContent: 'space-between' }}>
+                <CountUp value={Number(n)} decimals={0} delay={120 + i * 80} style={[type.numeral, { fontSize: 32, color: String(fg) }]} />
+                <Label color={String(fg)} style={{ fontSize: 10 }}>
+                  {String(l)}
+                </Label>
+              </View>
+            ))}
+          </View>
+          <Button title="+ Add a Banger" variant="sticker" icon="arrow-forward" onPress={() => router.push('/add')} />
         </View>
 
-        <View style={{ flexDirection: 'row', paddingHorizontal: grid.margin, marginTop: 14, gap: grid.gutter }}>
-          {[
-            { label: 'Ranked', value: list.length, decimals: 0, bg: palette.red, fg: palette.cream },
-            { label: 'Want to go', value: wantToGo.length, decimals: 0, bg: palette.ink, fg: palette.cream },
-            { label: 'Your avg', value: avg, decimals: 1, bg: palette.mustard, fg: palette.ink },
-          ].map((s, i) => (
-            <FadeInUp key={s.label} delay={i * motion.stagger} style={{ flex: 1 }}>
-              <View style={{ backgroundColor: s.bg, padding: 10, height: 96, justifyContent: 'space-between' }}>
-                <Label color={s.fg} style={{ fontSize: 10 }}>
-                  {s.label}
-                </Label>
-                <CountUp value={s.value} decimals={s.decimals} delay={150 + i * 80} style={[type.numeral, { fontSize: 36, lineHeight: 38, color: s.fg }]} />
+        <View style={{ paddingHorizontal: grid.margin, marginTop: 24 }}>
+          <Label>My Bangers</Label>
+          <Rule weight={3} style={{ marginTop: 6 }} />
+        </View>
+        {mine.length === 0 ? (
+          <View style={{ margin: grid.margin, padding: 16, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.ink, alignItems: 'center', gap: 6 }}>
+            <FoodSticker cuisine="vietnamese" size={64} />
+            <Text style={[type.heading, { color: color.text.primary }]}>No Bangers yet.</Text>
+            <Text style={[type.bodySmall, { color: color.text.muted, textAlign: 'center' }]}>Ate somewhere good? Add the one thing you’d tell a friend to get.</Text>
+          </View>
+        ) : (
+          mine.map(({ r, b }, i) => (
+            <FadeInUp key={r.id} delay={Math.min(i, 8) * motion.stagger}>
+              <Pressable
+                onPress={() => {
+                  haptic.tap();
+                  router.push(`/notes/${r.id}`);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${r.name}, your Banger: ${b.dish}`}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: grid.margin, paddingVertical: 12, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+              >
+                <DishImage cuisine={r.cuisine} dish={b.dish} photo={b.photo} size={56} />
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Label color={color.text.muted}>{r.name}</Label>
+                  <Text style={[type.heading, { color: color.text.primary }]}>{b.dish}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <BangerPill text="My Banger" hot />
+                    <Text style={[type.bodySmall, { fontFamily: font.bold, color: color.text.accent }]}>{b.notes || b.why ? 'Your notes →' : 'Add notes →'}</Text>
+                  </View>
+                </View>
+              </Pressable>
+              <View style={{ paddingHorizontal: grid.margin }}>
+                <RowRule />
               </View>
             </FadeInUp>
-          ))}
+          ))
+        )}
+
+        <View style={{ paddingHorizontal: grid.margin, marginTop: 24, gap: 8 }}>
+          <Label>Your food styles</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {pickedStyles.map((c) => (
+              <Chip key={c} label={styleOf(c).label} onPress={() => router.push(`/style/${c}`)} />
+            ))}
+            <Chip label="+ Edit" onPress={() => router.navigate('/styles')} />
+          </View>
         </View>
 
-        <FadeInUp delay={240} style={{ marginTop: 24 }}>
-          <Label style={{ paddingHorizontal: grid.margin, marginBottom: 4 }}>Settings</Label>
-          <View style={{ paddingHorizontal: grid.margin }}>
-            <RowRule />
-          </View>
-          <PressScale
-            onPress={() => {
-              haptic.tap();
-              router.push('/rubrics');
-            }}
-            accessibilityLabel="Rubrics"
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: grid.margin, paddingVertical: 14, backgroundColor: color.surface.canvas }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[type.heading, { color: color.text.primary }]}>Rubrics</Text>
-                <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={1}>
-                  {edited.length ? `${edited.map((c) => RUBRIC_NAMES[c]).join(', ')} edited · ` : ''}What you judge for each food
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row' }}>
-                {RUBRIC_ORDER.slice(0, 3).map((c, i) => (
-                  <FoodSticker key={c} cuisine={c} size={34} style={{ marginLeft: i ? -10 : 0 }} />
-                ))}
-              </View>
-              <Ionicons name="arrow-forward" size={22} color={palette.ink} />
-            </View>
-          </PressScale>
-          <View style={{ paddingHorizontal: grid.margin }}>
-            <RowRule />
-          </View>
-          <PressScale
+        <View style={{ paddingHorizontal: grid.margin, marginTop: 28, gap: 4 }}>
+          <Pressable
             onPress={() => {
               if (!confirmReset) {
                 haptic.tap();
@@ -82,26 +115,17 @@ export default function You() {
               resetAll();
               router.replace('/');
             }}
-            accessibilityLabel={confirmReset ? 'Tap again to erase everything on this device' : 'Start over'}
+            accessibilityRole="button"
+            style={{ minHeight: 44, justifyContent: 'center' }}
           >
-            <View style={{ paddingHorizontal: grid.margin, paddingVertical: 14, gap: 2, backgroundColor: confirmReset ? palette.pink : color.surface.canvas }}>
-              <Text style={[type.heading, { color: confirmReset ? color.text.accent : color.text.primary }]}>
-                {confirmReset ? 'Tap again to erase everything' : 'Start over'}
-              </Text>
-              <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={1}>
-                {confirmReset ? 'Your list, scores and rubric edits on this device go away.' : `${email ? `Signed in as ${email} · ` : ''}Clear this device and redo setup`}
-              </Text>
-            </View>
-          </PressScale>
+            <Label color={confirmReset ? color.text.accent : color.text.muted}>{confirmReset ? 'Tap again to erase everything on this device' : 'Start over'}</Label>
+          </Pressable>
           {confirmReset && (
-            <Text onPress={() => setConfirmReset(false)} accessibilityRole="button" style={[type.label, { paddingHorizontal: grid.margin, paddingVertical: 8 }]}>
-              Keep my data
-            </Text>
+            <Pressable onPress={() => setConfirmReset(false)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Label>Keep my data</Label>
+            </Pressable>
           )}
-          <View style={{ paddingHorizontal: grid.margin }}>
-            <RowRule />
-          </View>
-        </FadeInUp>
+        </View>
       </ScrollView>
     </Page>
   );
