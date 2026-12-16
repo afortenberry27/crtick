@@ -42,8 +42,8 @@ type Persisted = {
   bangerRanks?: Record<string, string[]>;
 };
 
-// v3: new users start blank (no seeded list or want-to-go).
-const STORAGE_KEY = 'crtick:v3';
+// v4: the Banger-first flow (Dec 16). Everyone goes through the new onboarding once.
+const STORAGE_KEY = 'crtick:v4';
 
 const defaultRubrics = (): Rubrics =>
   Object.fromEntries(RUBRIC_ORDER.map((c) => [c, defaultRubric(c)])) as Rubrics;
