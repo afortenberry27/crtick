@@ -7,26 +7,31 @@ import { color, grid, palette } from '../theme';
 import { Label } from './controls';
 
 /**
- * "Tab bar": five labels, each with a stone rule on top. The red rule slides to the active tab
+ * "Tab bar": one label per tab, each with a stone rule on top. The red rule slides to the active tab
  * and squashes a little in flight, like a sticker being dragged.
  */
+const HIDDEN = new Set(['search', 'rate', 'lists']);
+
 export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const [w, setW] = useState(0);
-  const x = useRef(new Animated.Value(state.index)).current;
+  // Routes kept off the bar (href: null) still sit in state.routes.
+  const routes = state.routes.filter((r) => !HIDDEN.has(r.name));
+  const active = Math.max(0, routes.findIndex((r) => r.key === state.routes[state.index]?.key));
+  const x = useRef(new Animated.Value(active)).current;
   const stretch = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.spring(x, { toValue: state.index, friction: 9, tension: 110, useNativeDriver: native }),
+      Animated.spring(x, { toValue: active, friction: 9, tension: 110, useNativeDriver: native }),
       Animated.sequence([
         Animated.timing(stretch, { toValue: 0.6, duration: 90, useNativeDriver: native }),
         Animated.spring(stretch, { toValue: 1, friction: 5, useNativeDriver: native }),
       ]),
     ]).start();
-  }, [state.index, x, stretch]);
+  }, [active, x, stretch]);
 
-  const n = state.routes.length;
+  const n = routes.length;
   const slot = (w - grid.gutter * (n - 1)) / n;
 
   return (
@@ -36,7 +41,7 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
       accessibilityRole="tablist"
     >
       <View style={{ flexDirection: 'row', gap: grid.gutter }}>
-        {state.routes.map((route) => (
+        {routes.map((route) => (
           <View key={route.key} style={{ flex: 1, height: 4, backgroundColor: color.border.subtle }} />
         ))}
         {w > 0 && (
@@ -52,8 +57,8 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
         )}
       </View>
       <View style={{ flexDirection: 'row', gap: grid.gutter }}>
-        {state.routes.map((route, i) => {
-          const focused = state.index === i;
+        {routes.map((route, i) => {
+          const focused = active === i;
           const label = descriptors[route.key].options.title ?? route.name;
           return (
             <Pressable

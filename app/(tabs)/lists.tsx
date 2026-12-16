@@ -1,15 +1,16 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, ScrollView, Share, Text, View } from 'react-native';
-import { Label, Page, Segment } from '../../src/components/controls';
+import { Button, Label, Page, Segment } from '../../src/components/controls';
 import { ListRow, RowRule } from '../../src/components/rows';
-import { Stamp } from '../../src/components/stickers';
-import { byId, RECS } from '../../src/data';
+import { FoodSticker, Stamp } from '../../src/components/stickers';
+import { router } from 'expo-router';
+import { byId } from '../../src/data';
 import { CountUp, FadeInUp, SlapIn } from '../../src/motion';
 import { useStore } from '../../src/store';
 import { color, grid, motion, palette, type } from '../../src/theme';
 
-type Tab = 'been' | 'want' | 'recs';
+type Tab = 'been' | 'want';
 
 /** Flashes pink behind the row you just ranked, then fades back to the canvas. */
 function Highlight({ active, children }: { active: boolean; children: React.ReactNode }) {
@@ -45,8 +46,8 @@ export default function Lists() {
     const text = list
       .map((e, i) => `${i + 1}. ${byId(e.id)?.name} ${e.score.toFixed(1)}`)
       .join('\n');
-    if (Platform.OS === 'web') navigator.clipboard?.writeText(`My Crtick list\n${text}`).catch(() => {});
-    else Share.share({ message: `My Crtick list\n${text}` }).catch(() => {});
+    if (Platform.OS === 'web') navigator.clipboard?.writeText(`My Secret Menu list\n${text}`).catch(() => {});
+    else Share.share({ message: `My Secret Menu list\n${text}` }).catch(() => {});
   };
 
   return (
@@ -59,12 +60,14 @@ export default function Lists() {
           </Text>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: grid.margin, paddingLeft: grid.margin + 56, gap: 14, marginTop: 4, minHeight: 120 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: grid.margin, paddingLeft: list.length > 0 ? grid.margin + 56 : grid.margin, gap: 14, marginTop: 4, minHeight: 120 }}>
           <CountUp value={list.length} decimals={0} duration={900} style={[type.displayXL, { fontSize: 110, lineHeight: 100, color: palette.red }]} />
           <Text style={[type.heading, { flex: 1, color: color.text.primary }]}>places you've been, ranked head to head</Text>
-          <SlapIn delay={400} rotate={-14} style={{ position: 'absolute', left: -6, top: 22 }}>
-            <Stamp size={88} />
-          </SlapIn>
+          {list.length > 0 && (
+            <SlapIn delay={400} rotate={-14} style={{ position: 'absolute', left: -6, top: 22 }}>
+              <Stamp size={88} />
+            </SlapIn>
+          )}
         </View>
 
         <Segment
@@ -72,13 +75,22 @@ export default function Lists() {
           options={[
             { key: 'been', label: 'Been' },
             { key: 'want', label: 'Want to go' },
-            { key: 'recs', label: 'Recs' },
           ]}
           value={tab}
           onChange={setTab}
         />
 
         <View key={tab} style={{ marginTop: 4 }}>
+          {tab === 'been' && list.length === 0 && (
+            <FadeInUp style={{ padding: grid.margin, alignItems: 'flex-start', gap: 12 }}>
+              <FoodSticker cuisine="vietnamese" size={96} />
+              <Text style={[type.heading, { color: color.text.primary }]}>Nothing ranked yet.</Text>
+              <Text style={[type.body, { color: color.text.muted }]}>
+                Rate a place you've been and it lands here. Each new one is ranked head to head against the rest.
+              </Text>
+              <Button title="Rate your first spot" onPress={() => router.push('/rate')} style={{ alignSelf: 'stretch', marginTop: 4 }} />
+            </FadeInUp>
+          )}
           {tab === 'been' &&
             list.map((e, i) => {
               const r = byId(e.id);
@@ -105,7 +117,7 @@ export default function Lists() {
                 if (!r) return null;
                 return (
                   <FadeInUp key={id} delay={i * motion.stagger}>
-                    <ListRow restaurant={r} score={r.score} rankLabel="→" />
+                    <ListRow restaurant={r} rankLabel="→" />
                     <View style={{ paddingHorizontal: grid.margin }}>
                       <RowRule />
                     </View>
@@ -113,19 +125,6 @@ export default function Lists() {
                 );
               })
             ))}
-          {tab === 'recs' &&
-            RECS.map((id, i) => {
-              const r = byId(id);
-              if (!r) return null;
-              return (
-                <FadeInUp key={id} delay={i * motion.stagger}>
-                  <ListRow restaurant={r} score={r.friendsAvg} sub={`${r.friendsRated} friends rated · avg ${r.friendsAvg.toFixed(1)}`} rankLabel="★" />
-                  <View style={{ paddingHorizontal: grid.margin }}>
-                    <RowRule />
-                  </View>
-                </FadeInUp>
-              );
-            })}
         </View>
       </ScrollView>
     </Page>

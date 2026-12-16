@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Label, Page } from '../../src/components/controls';
 import { CuisineTile, ListRow, RowRule } from '../../src/components/rows';
-import { CUISINES, type Cuisine, cuisineLabel, RESTAURANTS } from '../../src/data';
+import { router } from 'expo-router';
+import { CUISINES, type Cuisine, cuisineLabel, RESTAURANTS, styleOf } from '../../src/data';
 import { FadeInUp } from '../../src/motion';
+import { useStore } from '../../src/store';
 import { SearchField } from '../../src/components/controls';
 import { color, grid, motion, type } from '../../src/theme';
 
 export default function Search() {
+  const { list } = useStore();
   const [q, setQ] = useState('');
   const [cuisine, setCuisine] = useState<Cuisine | null>(null);
 
@@ -24,8 +27,16 @@ export default function Search() {
   }, [q, cuisine]);
 
   const browsing = !q && !cuisine;
-  const tiles = CUISINES.slice(0, 4);
-  const rows: (typeof CUISINES)[] = [];
+  // Search shows four favourites in the "07 Search" colours; "See all" opens the full Food styles grid.
+  const tiles = (
+    [
+      ['italian', 'red'],
+      ['vietnamese', 'ink'],
+      ['mexican', 'mustard'],
+      ['bakery', 'pink'],
+    ] as const
+  ).map(([key, tile]) => ({ ...styleOf(key), tile }));
+  const rows: (typeof tiles)[] = [];
   for (let i = 0; i < tiles.length; i += 2) rows.push(tiles.slice(i, i + 2));
 
   return (
@@ -38,30 +49,23 @@ export default function Search() {
 
         {browsing ? (
           <>
-            <Label style={{ paddingHorizontal: grid.margin, marginTop: 18, marginBottom: 8 }}>Browse by cuisine</Label>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: grid.margin, marginTop: 18, marginBottom: 8 }}>
+              <Label>Browse by cuisine</Label>
+              <Text onPress={() => router.push('/styles')} accessibilityRole="button" style={[type.label, { color: color.text.accent }]}>
+                See all {CUISINES.length} →
+              </Text>
+            </View>
             <View style={{ paddingHorizontal: grid.margin, gap: grid.gutter }}>
               {rows.map((row, ri) => (
                 <View key={ri} style={{ flexDirection: 'row', gap: grid.gutter }}>
                   {row.map((c, ci) => (
                     <FadeInUp key={c.key} delay={(ri * 2 + ci) * motion.stagger} style={{ flex: 1 }}>
-                      <CuisineTile cuisine={c.key} label={c.label} places={c.places} tile={c.tile} onPress={() => setCuisine(c.key)} />
+                      <CuisineTile cuisine={c.key} label={c.label} places={c.places} tile={c.tile} onPress={() => router.push(`/style/${c.key}`)} />
                     </FadeInUp>
                   ))}
                 </View>
               ))}
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: grid.margin, gap: 8, marginTop: 10 }}>
-              {CUISINES.slice(4).map((c) => (
-                <Text
-                  key={c.key}
-                  onPress={() => setCuisine(c.key)}
-                  accessibilityRole="button"
-                  style={[type.label, { borderWidth: 2, borderColor: color.border.strong, paddingHorizontal: 12, paddingVertical: 8, color: color.text.primary }]}
-                >
-                  {c.label}
-                </Text>
-              ))}
-            </ScrollView>
           </>
         ) : null}
 
@@ -78,10 +82,10 @@ export default function Search() {
             <FadeInUp key={r.id} delay={i * 40} distance={8}>
               <ListRow
                 restaurant={r}
-                score={r.score}
+                score={list.find((e) => e.id === r.id)?.score}
                 rankLabel={r.milesAway.toFixed(1)}
                 red={i === 0}
-                sub={`${r.cuisineLabel ?? cuisineLabel(r.cuisine)} · friends avg ${r.friendsAvg.toFixed(1)}`}
+                sub={`${r.cuisineLabel ?? cuisineLabel(r.cuisine)} · ${r.neighborhood}`}
               />
               <View style={{ paddingHorizontal: grid.margin }}>
                 <RowRule />

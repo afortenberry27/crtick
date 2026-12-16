@@ -42,13 +42,15 @@ function Root() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="restaurant/[id]" />
         <Stack.Screen name="rate/[id]" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="banger/[id]" />
+        <Stack.Screen name="picked/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="add" />
+        <Stack.Screen name="bangers" />
+        <Stack.Screen name="showdown/[id]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="notes/[id]" />
         <Stack.Screen name="compare/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="rubric/[cuisine]" />
-        <Stack.Screen name="bangers" />
-        <Stack.Screen name="banger/[id]" options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="faceoff/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
-        <Stack.Screen name="ranking/[cuisine]" options={{ animation: 'fade' }} />
-        <Stack.Screen name="notes/[id]" />
+        <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
       </Stack>
     </>
   );

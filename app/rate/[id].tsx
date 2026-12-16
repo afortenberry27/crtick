@@ -1,17 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Label, Page, Rule, RubricScale, TopBar } from '../../src/components/controls';
 import { StepBar } from '../../src/components/StepBar';
 import { TierSticker } from '../../src/components/stickers';
-import { byId, rubricScore, type Scores, tierFor, WEIGHT_LABEL } from '../../src/data';
+import { byId, RUBRIC_NAMES, rubricScore, type Scores, tierFor, weightNote } from '../../src/data';
 import { CountUp, FadeInUp, haptic, SlapIn } from '../../src/motion';
 import { useStore } from '../../src/store';
 import { color, grid, type } from '../../src/theme';
 
 export default function RateRubric() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, onboarding } = useLocalSearchParams<{ id: string; onboarding?: string }>();
   const r = byId(id);
   const { rubrics, myScores, saveScores } = useStore();
   const insets = useSafeAreaInsets();
@@ -25,14 +25,7 @@ export default function RateRubric() {
 
   const score = rubricScore(criteria, scores);
   const done = criteria.length > 0 && criteria.every((c) => scores[c.id] != null);
-  const weightNote = useMemo(
-    () =>
-      criteria
-        .filter((c) => c.weight > 1)
-        .map((c) => `${c.label} ${WEIGHT_LABEL[c.weight]?.toLowerCase() ?? `×${c.weight}`}`)
-        .join(' · ') || 'Every criterion counts the same',
-    [criteria],
-  );
+  const note = useMemo(() => weightNote(criteria), [criteria]);
 
   if (!r) {
     return (
@@ -44,16 +37,24 @@ export default function RateRubric() {
 
   return (
     <Page>
-      <TopBar back={r.name} right="Edit rubric" onRight={() => router.push(`/rubric/${r.cuisine}`)} />
-      <StepBar step={1} of={2} />
+      <TopBar back={r.name} right={<Label>Step 1 of 3</Label>} />
+      <StepBar step={1} of={3} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: grid.margin, paddingBottom: 24, gap: 18 }} keyboardShouldPersistTaps="handled">
-        <Text style={[type.displayM, { color: color.text.primary, marginTop: 10 }]}>How was{'\n'}the meal?</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10 }}>
+          <Text style={[type.displayM, { color: color.text.primary, flex: 1 }]}>
+            How was{'\n'}the {RUBRIC_NAMES[r.cuisine].toLowerCase()}?
+          </Text>
+          <Pressable onPress={() => router.push(`/rubric/${r.cuisine}`)} hitSlop={10} accessibilityRole="button" style={{ alignItems: 'flex-end', gap: 4, paddingTop: 6 }}>
+            <Label color={color.text.accent}>✎ Edit rubric</Label>
+            <Text style={[type.bodySmall, { color: color.text.muted }]}>{RUBRIC_NAMES[r.cuisine]} rubric</Text>
+          </Pressable>
+        </View>
         {criteria.length === 0 ? (
           <Text style={[type.body, { color: color.text.muted }]}>This rubric has no criteria. Add some with Edit rubric.</Text>
         ) : (
           criteria.map((c, i) => (
             <FadeInUp key={c.id} delay={i * 60} distance={8}>
-              <RubricScale label={c.label} hint={c.hint} value={scores[c.id]} onChange={(v) => setScores((s) => ({ ...s, [c.id]: v }))} />
+              <RubricScale label={c.label} hint={c.weight === 2 ? `×2 · ${c.hint}` : c.hint} value={scores[c.id]} onChange={(v) => setScores((s) => ({ ...s, [c.id]: v }))} />
             </FadeInUp>
           ))
         )}
@@ -65,7 +66,7 @@ export default function RateRubric() {
           <View style={{ flex: 1, gap: 4 }}>
             <Label>Your score</Label>
             <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={2}>
-              {weightNote}
+              {note}
             </Text>
           </View>
           {score != null && (
@@ -80,12 +81,12 @@ export default function RateRubric() {
           )}
         </View>
         <Button
-          title={done ? 'Next: compare' : `Score ${criteria.filter((c) => scores[c.id] == null).length} more`}
+          title={done ? 'Next: the Banger' : `Score ${criteria.filter((c) => scores[c.id] == null).length} more`}
           disabled={!done}
           onPress={() => {
             haptic.thunk();
             saveScores(r.id, scores);
-            router.replace({ pathname: '/compare/[id]', params: { id: r.id, score: String(score) } });
+            router.replace({ pathname: '/banger/[id]', params: { id: r.id, score: String(score), from: 'rate', ...(onboarding ? { onboarding } : {}) } });
           }}
         />
       </View>

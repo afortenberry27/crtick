@@ -1,17 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  type Banger,
-  CUISINES,
+  byId,
   type Criterion,
   type Cuisine,
   defaultRubric,
-  type GoBack,
-  MY_LIST_SEED,
-  type PlaceNotes,
   type Rubric,
+  RUBRIC_ORDER,
   type Scores,
-  WANT_TO_GO_SEED,
 } from './data';
 
 export type ListEntry = { id: string; score: number };
@@ -21,6 +17,18 @@ export type LastRanked = { id: string; rank: number; at: number } | null;
 
 type Rubrics = Record<Cuisine, Rubric>;
 
+/** Your Banger at a place: the one dish you'd tell a friend to get there. */
+export type Banger = {
+  dish: string;
+  why?: string;
+  at: number;
+  /** Your own notes on the place: who you went with, what else you had, what to try next time. */
+  notes?: string;
+  again?: 'yes' | 'maybe' | 'no';
+  /** Your photo of the dish (a local or data URI). */
+  photo?: string;
+};
+
 type Persisted = {
   v: 1;
   list: ListEntry[];
@@ -28,25 +36,38 @@ type Persisted = {
   myScores: Record<string, Scores>;
   rubrics: Rubrics;
   onboarded: boolean;
-  /** Added with the Banger flow; older saves don't have them. */
+  pickedStyles: Cuisine[];
+  email: string | null;
   bangers?: Record<string, Banger>;
-  notes?: Record<string, PlaceNotes>;
-  bangerRanks?: Partial<Record<Cuisine, string[]>>;
+  bangerRanks?: Record<string, string[]>;
 };
 
-const STORAGE_KEY = 'crtick:v1';
+// v4: the Banger-first flow (Dec 16). Everyone goes through the new onboarding once.
+const STORAGE_KEY = 'crtick:v4';
 
 const defaultRubrics = (): Rubrics =>
-  Object.fromEntries(CUISINES.map((c) => [c.key, defaultRubric(c.key)])) as Rubrics;
+  Object.fromEntries(RUBRIC_ORDER.map((c) => [c, defaultRubric(c)])) as Rubrics;
 
 type Store = {
   ready: boolean;
   onboarded: boolean;
   finishOnboarding: () => void;
+  /** Food styles picked in onboarding, in pick order. */
+  pickedStyles: Cuisine[];
+  setPickedStyles: (s: Cuisine[]) => void;
+  email: string | null;
+  setEmail: (e: string | null) => void;
+  /** Wipe everything on this device and go back to the welcome screen. */
+  resetAll: () => void;
   list: ListEntry[];
   wantToGo: string[];
   myScores: Record<string, Scores>;
   rubrics: Rubrics;
+  bangers: Record<string, Banger>;
+  setBanger: (id: string, b: Banger | null) => void;
+  /** Your ranking of Bangers that are the same dish in the same food style, keyed "cuisine:dish kind", best first. */
+  bangerRanks: Record<string, string[]>;
+  setBangerRank: (key: string, ids: string[]) => void;
   lastRanked: LastRanked;
   isSaved: (id: string) => boolean;
   toggleSaved: (id: string) => void;
@@ -57,15 +78,6 @@ type Store = {
   setCriteria: (cuisine: Cuisine, criteria: Criterion[]) => void;
   resetRubric: (cuisine: Cuisine) => void;
   isRubricEdited: (cuisine: Cuisine) => boolean;
-  /** Your Banger per place id. */
-  bangers: Record<string, Banger>;
-  setBanger: (id: string, dish: string, why: string) => void;
-  notes: Record<string, PlaceNotes>;
-  saveNotes: (id: string, text: string, goBack: GoBack | null) => void;
-  /** Your same-food-style Banger ranking, best first, as place ids. */
-  bangerRanks: Partial<Record<Cuisine, string[]>>;
-  /** Put a place's Banger at `index` (0 = best) in its food style's ranking. */
-  rankBanger: (cuisine: Cuisine, id: string, index: number) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -82,15 +94,16 @@ function fitScore(list: ListEntry[], index: number, score: number) {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [list, setList] = useState<ListEntry[]>(MY_LIST_SEED);
-  const [wantToGo, setWantToGo] = useState<string[]>(WANT_TO_GO_SEED);
+  const [list, setList] = useState<ListEntry[]>([]);
+  const [wantToGo, setWantToGo] = useState<string[]>([]);
   const [myScores, setMyScores] = useState<Record<string, Scores>>({});
+  const [bangers, setBangers] = useState<Record<string, Banger>>({});
+  const [bangerRanks, setBangerRanks] = useState<Record<string, string[]>>({});
   const [rubrics, setRubrics] = useState<Rubrics>(defaultRubrics);
   const [lastRanked, setLastRanked] = useState<LastRanked>(null);
   const [onboarded, setOnboarded] = useState(false);
-  const [bangers, setBangers] = useState<Record<string, Banger>>({});
-  const [notes, setNotes] = useState<Record<string, PlaceNotes>>({});
-  const [bangerRanks, setBangerRanks] = useState<Partial<Record<Cuisine, string[]>>>({});
+  const [pickedStyles, setPickedStyles] = useState<Cuisine[]>([]);
+  const [email, setEmail] = useState<string | null>(null);
 
   // Load once, then save on every change. Data lives on the device; there's no account yet.
   useEffect(() => {
@@ -99,15 +112,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!raw) return;
         const p = JSON.parse(raw) as Persisted;
         if (p.v !== 1) return;
-        setList(p.list);
-        setWantToGo(p.wantToGo);
+        // Drop places that no longer exist (the New York starters were swapped for Chicago ones).
+        setList(p.list.filter((e) => byId(e.id)));
+        setWantToGo(p.wantToGo.filter((id) => byId(id)));
         setMyScores(p.myScores);
         // Cuisines added in a later app version get their default rubric.
         setRubrics({ ...defaultRubrics(), ...p.rubrics });
         setOnboarded(!!p.onboarded);
-        setBangers(p.bangers ?? {});
-        setNotes(p.notes ?? {});
+        setPickedStyles(p.pickedStyles ?? []);
+        setEmail(p.email ?? null);
         setBangerRanks(p.bangerRanks ?? {});
+        setBangers(Object.fromEntries(Object.entries(p.bangers ?? {}).filter(([k]) => byId(k))));
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -120,9 +135,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       skipFirstSave.current = false;
       return;
     }
-    const data: Persisted = { v: 1, list, wantToGo, myScores, rubrics, onboarded, bangers, notes, bangerRanks };
+    const data: Persisted = { v: 1, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email, bangers, bangerRanks };
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => {});
-  }, [ready, list, wantToGo, myScores, rubrics, onboarded, bangers, notes, bangerRanks]);
+  }, [ready, list, wantToGo, myScores, rubrics, onboarded, pickedStyles, email, bangers, bangerRanks]);
 
   const toggleSaved = useCallback(
     (id: string) => setWantToGo((w) => (w.includes(id) ? w.filter((x) => x !== id) : [id, ...w])),
@@ -148,25 +163,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const setBanger = useCallback(
-    (id: string, dish: string, why: string) => setBangers((b) => ({ ...b, [id]: { dish, why, at: Date.now() } })),
-    [],
-  );
-
-  const saveNotes = useCallback(
-    (id: string, text: string, goBack: GoBack | null) => setNotes((n) => ({ ...n, [id]: { text, goBack } })),
-    [],
-  );
-
-  const rankBanger = useCallback((cuisine: Cuisine, id: string, index: number) => {
-    setBangerRanks((r) => {
-      const without = (r[cuisine] ?? []).filter((x) => x !== id);
-      const next = [...without];
-      next.splice(Math.max(0, Math.min(index, without.length)), 0, id);
-      return { ...r, [cuisine]: next };
-    });
-  }, []);
-
   const resetRubric = useCallback((cuisine: Cuisine) => setRubrics((r) => ({ ...r, [cuisine]: defaultRubric(cuisine) })), []);
 
   const value = useMemo<Store>(
@@ -174,10 +170,36 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ready,
       onboarded,
       finishOnboarding: () => setOnboarded(true),
+      pickedStyles,
+      setPickedStyles,
+      email,
+      setEmail,
+      resetAll: () => {
+        setList([]);
+        setWantToGo([]);
+        setMyScores({});
+        setBangers({});
+        setBangerRanks({});
+        setRubrics(defaultRubrics());
+        setLastRanked(null);
+        setPickedStyles([]);
+        setEmail(null);
+        setOnboarded(false);
+      },
       list,
       wantToGo,
       myScores,
       rubrics,
+      bangers,
+      setBanger: (id, b) =>
+        setBangers((m) => {
+          const next = { ...m };
+          if (b) next[id] = b;
+          else delete next[id];
+          return next;
+        }),
+      bangerRanks,
+      setBangerRank: (key, ids) => setBangerRanks((m) => ({ ...m, [key]: ids })),
       lastRanked,
       isSaved: (id) => wantToGo.includes(id),
       toggleSaved,
@@ -188,33 +210,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resetRubric,
       isRubricEdited: (cuisine) =>
         JSON.stringify(rubrics[cuisine].criteria) !== JSON.stringify(defaultRubric(cuisine).criteria),
-      bangers,
-      setBanger,
-      notes,
-      saveNotes,
-      bangerRanks,
-      rankBanger,
     }),
-    [
-      ready,
-      onboarded,
-      list,
-      wantToGo,
-      myScores,
-      rubrics,
-      lastRanked,
-      toggleSaved,
-      saveScores,
-      insertRanked,
-      setCriteria,
-      resetRubric,
-      bangers,
-      setBanger,
-      notes,
-      saveNotes,
-      bangerRanks,
-      rankBanger,
-    ],
+    [ready, onboarded, pickedStyles, email, list, wantToGo, myScores, rubrics, bangers, bangerRanks, lastRanked, toggleSaved, saveScores, insertRanked, setCriteria, resetRubric],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

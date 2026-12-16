@@ -6,7 +6,7 @@ import { Button, Label, Page, TopBar } from '../../src/components/controls';
 import { placeLine } from '../../src/components/rows';
 import { StepBar } from '../../src/components/StepBar';
 import { FoodSticker, Starburst } from '../../src/components/stickers';
-import { byId, type Restaurant } from '../../src/data';
+import { byId, cuisineLabel, type Restaurant } from '../../src/data';
 import { FadeInUp, Float, haptic, native, prefersReducedMotion, SlapIn, Spin } from '../../src/motion';
 import { useStore } from '../../src/store';
 import { color, font, grid, palette, type } from '../../src/theme';
@@ -16,14 +16,22 @@ import { color, font, grid, palette, type } from '../../src/theme';
  * belongs, so a list of n places takes about log2(n+1) comparisons.
  */
 export default function Compare() {
-  const { id, score: scoreParam } = useLocalSearchParams<{ id: string; score?: string }>();
+  const { id, score: scoreParam, onboarding } = useLocalSearchParams<{ id: string; score?: string; onboarding?: string }>();
   const r = byId(id);
-  const score = Number(scoreParam) || r?.score || 7;
+  const score = Number(scoreParam) || 7;
   const { list, insertRanked } = useStore();
   const insets = useSafeAreaInsets();
 
   // Freeze the opponents when the session starts so inserting doesn't shift them under us.
-  const others = useMemo(() => list.filter((e) => e.id !== id), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Head-to-head only within the same food style: a pizza place never goes up against a pho spot.
+  const others = useMemo(() => list.filter((e) => e.id !== id && byId(e.id)?.cuisine === r?.cuisine), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Map a slot among same-style places back to a slot in the full list.
+  const toGlobal = (index: number) => {
+    const full = list.filter((e) => e.id !== id);
+    if (index < others.length) return full.findIndex((e) => e.id === others[index].id);
+    if (others.length === 0) return full.length;
+    return full.findIndex((e) => e.id === others[others.length - 1].id) + 1;
+  };
   const total = Math.max(1, Math.ceil(Math.log2(others.length + 1)));
   const [lo, setLo] = useState(0);
   const [hi, setHi] = useState(others.length);
@@ -34,7 +42,7 @@ export default function Compare() {
 
   const finish = (index: number) => {
     haptic.win();
-    insertRanked(id, index, score);
+    insertRanked(id, toGlobal(index), score);
     setResult(index + 1);
   };
 
@@ -82,7 +90,7 @@ export default function Compare() {
   };
 
   if (!r) return <Page><TopBar /></Page>;
-  if (result != null) return <Result restaurant={r} rank={result} of={others.length + 1} />;
+  if (result != null) return <Result restaurant={r} rank={result} of={others.length + 1} style={cuisineLabel(r.cuisine)} onboarding={!!onboarding} />;
   if (!opponent) return null;
 
   const cardStyle = (side: -1 | 1) => ({
@@ -101,8 +109,8 @@ export default function Compare() {
 
   return (
     <Page>
-      <TopBar back="Back" onBack={() => router.replace(`/rate/${r.id}`)} right={<Label>Step 2 of 2</Label>} />
-      <StepBar step={2} of={2} />
+      <TopBar back="Back" onBack={() => router.replace(`/rate/${r.id}`)} right={<Label>Step 3 of 3</Label>} />
+      <StepBar step={3} of={3} />
       <Text style={[type.displayM, { color: color.text.primary, paddingHorizontal: grid.margin, marginTop: 10, marginBottom: 12 }]}>
         Which did{'\n'}you prefer?
       </Text>
@@ -183,7 +191,7 @@ function Card({ restaurant: r, eyebrow, dark, onPress }: { restaurant: Restauran
   );
 }
 
-function Result({ restaurant: r, rank, of }: { restaurant: Restaurant; rank: number; of: number }) {
+function Result({ restaurant: r, rank, of, style, onboarding }: { restaurant: Restaurant; rank: number; of: number; style: string; onboarding?: boolean }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   return (
@@ -195,7 +203,7 @@ function Result({ restaurant: r, rank, of }: { restaurant: Restaurant; rank: num
         <FadeInUp delay={350} style={{ alignItems: 'center', gap: 8 }}>
           <Text style={[type.displayM, { textAlign: 'center', color: color.text.primary }]}>{r.name}</Text>
           <Text style={[type.body, { textAlign: 'center', color: color.text.primary }]}>
-            lands at #{rank} of {of} on your list.
+            lands at #{rank} of {of} on your {style} list.
           </Text>
         </FadeInUp>
         <Float style={{ marginTop: 8 }}>
@@ -203,8 +211,14 @@ function Result({ restaurant: r, rank, of }: { restaurant: Restaurant; rank: num
         </Float>
       </View>
       <FadeInUp delay={600} style={{ paddingHorizontal: grid.margin, paddingBottom: insets.bottom + 16, gap: 12 }}>
-        <Button title="See your list" variant="sticker" onPress={() => router.replace('/lists')} />
-        <Button title="Done" variant="secondary" icon={null} onPress={() => router.replace(`/restaurant/${r.id}`)} />
+        {onboarding ? (
+          <Button title="Finish setup" variant="sticker" onPress={() => router.replace('/onboarding/done')} />
+        ) : (
+          <>
+            <Button title="See your list" variant="sticker" onPress={() => router.replace('/lists')} />
+            <Button title="Done" variant="secondary" icon={null} onPress={() => router.replace(`/restaurant/${r.id}`)} />
+          </>
+        )}
       </FadeInUp>
     </Page>
   );

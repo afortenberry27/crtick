@@ -1,8 +1,8 @@
 // Sticker layer: food illustrations, tier pills, starbursts, the No.1 stamp. At most 2 tilted stickers per screen.
 import { Image, type ImageStyle, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
-import type { Cuisine, Tier } from '../data';
-import { color, font, palette, stroke } from '../theme';
+import { type Cuisine, DISH_PHOTOS, type Tier } from '../data';
+import { color, font, hardShadow, palette, stroke } from '../theme';
 
 const FOOD = {
   italian: require('../../assets/food/italian.png'),
@@ -107,8 +107,17 @@ export function Stamp({ size = 110, style }: { size?: number; style?: StyleProp<
     <Image
       source={require('../../assets/stickers/stamp.png')}
       style={[{ width: size, height: size }, style]}
-      accessibilityLabel="Certified No.1 Crtick"
+      accessibilityLabel="Certified No.1"
     />
+  );
+}
+
+/** Small pink "Edited" pill, Bungee type. */
+export function EditedPill() {
+  return (
+    <View style={{ backgroundColor: palette.pink, borderWidth: 2, borderColor: palette.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+      <Text style={{ fontFamily: font.badge, fontSize: 10, letterSpacing: 0.6, color: palette.ink }}>EDITED</Text>
+    </View>
   );
 }
 
@@ -124,3 +133,39 @@ const styles = StyleSheet.create({
     transform: [{ translateX: 3 }, { translateY: 3 }],
   },
 });
+
+/**
+ * The picture for a dish: your own photo if you added one, else a sample dish photo, else the food sticker.
+ * Photos sit in an ink-bordered, slightly tilted frame with a hard shadow, so they read like stickers too.
+ */
+export function DishImage({
+  cuisine,
+  dish,
+  photo,
+  size = 56,
+  tilt = -3,
+  style,
+}: {
+  cuisine: Cuisine;
+  dish?: string;
+  photo?: string;
+  size?: number;
+  tilt?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const src = photo ? { uri: photo } : dish ? DISH_PHOTOS[dish] : undefined;
+  if (!src) return <FoodSticker cuisine={cuisine} size={size} style={style as StyleProp<ImageStyle>} />;
+  const r = Math.max(8, Math.round(size * 0.18));
+  return (
+    <View
+      style={[
+        { width: size, height: size, transform: [{ rotate: `${tilt}deg` }] },
+        { borderRadius: r, borderWidth: 2, borderColor: palette.ink, backgroundColor: palette.cream, overflow: 'hidden' },
+        hardShadow(size > 90 ? 5 : 3),
+        style,
+      ]}
+    >
+      <Image source={src} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors accessibilityLabel={dish ?? 'Dish photo'} />
+    </View>
+  );
+}

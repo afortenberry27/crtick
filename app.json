@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Crtick",
+    "name": "Secret Menu",
     "slug": "crtick",
     "scheme": "crtick",
     "version": "0.2.0",
@@ -24,7 +24,14 @@
           "backgroundColor": "#E2231A"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Secret Menu uses your photos so you can add a picture of your Banger.",
+          "cameraPermission": "Secret Menu uses the camera so you can snap your Banger."
+        }
+      ]
     ]
   }
 }

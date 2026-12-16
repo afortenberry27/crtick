@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  type LayoutChangeEvent,
   Pressable,
   type StyleProp,
   StyleSheet,
@@ -43,7 +44,7 @@ export function TopBar({
   onRight?: () => void;
   tint?: string;
 }) {
-  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/feed')));
+  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/lists')));
   return (
     <View style={styles.topBar}>
       {back ? (
@@ -131,9 +132,7 @@ export function Button({
           },
         ]}
       >
-        <Text style={sticker ? [type.stickerBadge, { fontSize: 16, letterSpacing: 0.32, color: fg }] : [type.label, { fontSize: 13, letterSpacing: 1.04, color: fg }]}>
-          {title}
-        </Text>
+        <Text style={[type.label, { fontSize: 13, color: fg }]}>{title}</Text>
         {icon ? (
           <Animated.View style={{ transform: [{ translateX: press.interpolate({ inputRange: [0, 1], outputRange: [0, 6] }) }] }}>
             <Ionicons name={icon} size={22} color={fg} />
@@ -239,35 +238,43 @@ function ScaleCell({ n, value, onPress }: { n: number; value: number | undefined
 
 // ---------- Score bar ----------
 
-const SEGMENTS = 20;
-
-/**
- * "Score bar": label + numeral over a track of 20 half-point segments. Segments up to round(score × 2)
- * are ink (red for the lead criterion) and fill in one after another on mount; the rest are stone.
- */
-export function ScoreBar({ label, score, highlight, delay = 0 }: { label: string; score: number; highlight?: boolean; delay?: number }) {
-  const filled = Math.round(score * 2);
-  const v = useRef(new Animated.Value(prefersReducedMotion() ? SEGMENTS : 0)).current;
+/** "Score bar": label + numeral, then a bar that fills from the left on mount. */
+export function ScoreBar({ label, score, highlight, delay = 0, display }: { label: string; score: number; highlight?: boolean; delay?: number; /** Shown instead of the score, e.g. "24%". */ display?: string }) {
+  const filled = Math.max(0, Math.min(20, Math.round(score * 2)));
+  const reduce = prefersReducedMotion();
+  const vals = useRef(Array.from({ length: 20 }, () => new Animated.Value(reduce ? 1 : 0))).current;
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    Animated.timing(v, { toValue: SEGMENTS, duration: 600, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [v, delay]);
-  const on = highlight ? palette.red : palette.ink;
+    if (reduce) return;
+    Animated.sequence([
+      Animated.delay(delay),
+      Animated.stagger(
+        28,
+        vals.slice(0, filled).map((v) => Animated.timing(v, { toValue: 1, duration: 140, easing: Easing.out(Easing.cubic), useNativeDriver: native })),
+      ),
+    ]).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filled]);
+  const fill = highlight ? palette.red : palette.ink;
   return (
-    <View style={{ gap: 8 }} accessibilityLabel={`${label} ${score.toFixed(1)}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+    <View style={{ gap: 6 }} accessibilityLabel={display ? `${label} ${display}` : `${label} ${score.toFixed(1)} out of 10`}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <Label>{label}</Label>
-        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, letterSpacing: -0.44, color: color.text.primary }]}>{score.toFixed(1)}</Text>
+        <Text style={[type.numeral, { fontSize: 22, lineHeight: 24, color: highlight ? color.text.accent : color.text.primary }]}>{display ?? score.toFixed(1)}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 2, height: 10 }}>
-        {Array.from({ length: SEGMENTS }, (_, i) => (
-          <Animated.View
-            key={i}
-            style={{
-              flex: 1,
-              backgroundColor: i < filled ? v.interpolate({ inputRange: [i, i + 1], outputRange: [color.surface.muted, on], extrapolate: 'clamp' }) : color.surface.muted,
-            }}
-          />
+        {vals.map((v, i) => (
+          <View key={i} style={{ flex: 1, backgroundColor: palette.stone }}>
+            {i < filled && (
+              <Animated.View
+                style={{
+                  ...StyleSheet.absoluteFill,
+                  backgroundColor: fill,
+                  opacity: v,
+                  transform: [{ scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }],
+                }}
+              />
+            )}
+          </View>
         ))}
       </View>
     </View>

@@ -49,7 +49,7 @@ function DropWord({ text, delay, size }: { text: string; delay: number; size: nu
 }
 
 export default function Welcome() {
-  const { onboarded, finishOnboarding } = useStore();
+  const { onboarded } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const sun = useRef(new Animated.Value(prefersReducedMotion() ? 1 : 0)).current;
@@ -58,27 +58,26 @@ export default function Welcome() {
     Animated.timing(sun, { toValue: 1, duration: 700, delay: 300, easing: Easing.out(Easing.back(1.4)), useNativeDriver: native }).start();
   }, [sun]);
 
-  if (onboarded) return <Redirect href="/feed" />;
+  if (onboarded) return <Redirect href="/home" />;
 
-  const go = () => {
+  const start = (mode?: 'signin') => {
     haptic.thunk();
-    finishOnboarding();
-    router.replace('/feed');
+    router.push(mode ? '/onboarding/signup?mode=signin' : '/onboarding/signup');
   };
-  const wordSize = Math.min(150, (width - grid.margin * 2) * 0.46);
+  const wordSize = Math.min(124, (width - grid.margin * 2) * 0.28);
   const disc = Math.min(width * 0.8, 320);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={styles.header}>
-        <Label>Crtick — restaurant ratings</Label>
+        <Label>Secret Menu — the best thing to order</Label>
         <Label>No. 002</Label>
       </View>
 
       <View style={{ paddingHorizontal: grid.margin, marginTop: 8 }}>
-        <DropWord text="Crt" delay={0} size={wordSize} />
-        <View style={{ paddingLeft: wordSize * 0.42 }}>
-          <DropWord text="ick." delay={200} size={wordSize} />
+        <DropWord text="Secret" delay={0} size={wordSize} />
+        <View style={{ paddingLeft: wordSize * 0.5 }}>
+          <DropWord text="Menu." delay={300} size={wordSize} />
         </View>
       </View>
 
@@ -108,15 +107,15 @@ export default function Welcome() {
 
       <FadeInUp delay={500} style={{ paddingHorizontal: grid.margin, gap: 12, maxWidth: Math.max(250, width * 0.62), zIndex: 2 }}>
         <Rule weight={4} />
-        <Text style={[type.heading, { fontSize: 20, color: palette.ink }]}>Rate what you eat.{'\n'}Rank where you go.</Text>
+        <Text style={[type.heading, { fontSize: 20, color: palette.ink }]}>Every spot has a Banger.{'\n'}Know it before you order.</Text>
         <Text style={[type.bodySmall, { color: palette.ink }]}>
-          Score every dish on what matters for that food. Compare places head to head. Keep lists your friends actually trust.
+          The one thing to get at each place, picked by people who ate there. Pick yours, then see how it stacks up against the same dish across town.
         </Text>
       </FadeInUp>
 
       <FadeInUp delay={700} style={{ paddingHorizontal: grid.margin, marginTop: 24, gap: 14 }}>
-        <Button title="Get started" variant="sticker" onPress={go} />
-        <Pressable onPress={go} hitSlop={8} accessibilityRole="button">
+        <Button title="Get started" variant="sticker" onPress={() => start()} />
+        <Pressable onPress={() => start('signin')} hitSlop={8} accessibilityRole="button">
           <Label>I already have an account</Label>
         </Pressable>
       </FadeInUp>

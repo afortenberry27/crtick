@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { byId, cuisineLabel, type Cuisine, type FeedItem, type Restaurant } from '../data';
+import { cuisineLabel, type Cuisine, type Restaurant } from '../data';
 import { haptic, useWiggle } from '../motion';
 import { color, grid, palette, stroke, type } from '../theme';
 import { Label, PressScale } from './controls';
@@ -24,14 +24,15 @@ export function ListRow({
 }: {
   rank?: number;
   restaurant: Restaurant;
-  score: number;
+  /** Your score; leave out for a place you haven't rated. */
+  score?: number;
   sub?: string;
   red?: boolean;
   rankLabel?: string;
 }) {
   const accent = red ? color.text.accent : color.text.primary;
   return (
-    <PressScale onPress={() => open(restaurant.id)} accessibilityLabel={`${rank ? `Number ${rank}, ` : ''}${restaurant.name}, ${score.toFixed(1)}`}>
+    <PressScale onPress={() => open(restaurant.id)} accessibilityLabel={`${rank ? `Number ${rank}, ` : ''}${restaurant.name}${score != null ? `, ${score.toFixed(1)}` : ''}`}>
       <View style={styles.listRow}>
         {rankLabel != null || rank != null ? (
           <Text style={[type.numeral, { width: 56, color: accent }]}>{rankLabel ?? String(rank).padStart(2, '0')}</Text>
@@ -44,35 +45,11 @@ export function ListRow({
             {sub ?? placeLine(restaurant)}
           </Text>
         </View>
-        <Text style={[type.numeral, { color: accent }]}>{score.toFixed(1)}</Text>
-      </View>
-    </PressScale>
-  );
-}
-
-/** "Feed item": food sticker, who did what, name, their top criteria, big score. */
-export function FeedRow({ item }: { item: FeedItem }) {
-  const r = byId(item.restaurantId);
-  if (!r) return null;
-  const red = item.score >= 9;
-  return (
-    <PressScale onPress={() => open(r.id)} accessibilityLabel={`${item.who} ${item.verb} ${r.name}, ${item.score}`}>
-      <View style={styles.feedRow}>
-        <FoodSticker cuisine={r.cuisine} size={44} />
-        <View style={{ flex: 1, gap: 3 }}>
-          <Label color={color.text.muted} style={{ fontSize: 10 }}>
-            {item.who} {item.verb} · {item.ago}
-          </Label>
-          <Text style={[type.heading, { color: color.text.primary }]} numberOfLines={1}>
-            {r.name}
-          </Text>
-          <Text style={[type.bodySmall, { color: color.text.muted }]} numberOfLines={1}>
-            {item.highlights.map(([k, v]) => `${k} ${v}`).join(' · ')}
-          </Text>
-        </View>
-        <Text style={[type.numeral, { fontSize: 36, lineHeight: 38, color: red ? color.text.accent : color.text.primary }]}>
-          {item.score.toFixed(1)}
-        </Text>
+        {score != null ? (
+          <Text style={[type.numeral, { color: accent }]}>{score.toFixed(1)}</Text>
+        ) : (
+          <Text style={[type.label, { color: color.text.muted }]}>→</Text>
+        )}
       </View>
     </PressScale>
   );
@@ -94,10 +71,13 @@ export function CuisineTile({
   places,
   tile,
   onPress,
+  countLabel,
 }: {
   cuisine: Cuisine;
   label: string;
   places: number;
+  /** Replaces "N places", e.g. "2 spots · yours". */
+  countLabel?: string;
   tile: keyof typeof TILE_BG;
   onPress: () => void;
 }) {
@@ -117,7 +97,7 @@ export function CuisineTile({
       {({ pressed }) => (
         <View style={[styles.tile, { backgroundColor: c.bg, transform: [{ translateY: pressed ? 2 : 0 }] }]}>
           <Label color={c.sub} style={{ fontSize: 10 }}>
-            {places} places
+            {countLabel ?? `${places} places`}
           </Label>
           <Animated.View
             style={{
@@ -145,14 +125,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: grid.margin,
-    backgroundColor: color.surface.canvas,
-  },
-  feedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
     paddingVertical: 12,
     paddingHorizontal: grid.margin,
     backgroundColor: color.surface.canvas,
